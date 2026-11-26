@@ -36,6 +36,38 @@
   animation: fadeInSpeaker 0.3s cubic-bezier(0.16, 1, 0.3, 1) forwards;
 }
 
+@keyframes trackSlideFade {
+  0% {
+    opacity: 0;
+    transform: translateX(14px);
+  }
+  100% {
+    opacity: 1;
+    transform: translateX(0);
+  }
+}
+
+.animate-track-enter {
+  animation: trackSlideFade 0.28s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+@keyframes spinSlow {
+  from { transform: rotate(0deg); }
+  to { transform: rotate(360deg); }
+}
+
+.animate-spin-slow {
+  animation: spinSlow 14s linear infinite;
+}
+
+@keyframes roadDashFlow {
+  to { stroke-dashoffset: -28; }
+}
+
+.animate-road-flow {
+  animation: roadDashFlow 1.2s linear infinite;
+}
+
 @keyframes scrollFade {
   from { opacity: 0; transform: translateY(8px); }
   to { opacity: 1; transform: translateY(0); }

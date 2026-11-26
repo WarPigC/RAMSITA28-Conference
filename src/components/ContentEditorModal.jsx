@@ -5,6 +5,7 @@ import {
   Layers, DollarSign, Upload, Loader2 
 } from 'lucide-react';
 import { uploadImageToSupabase } from '../lib/supabaseClient.js';
+import { initialContent } from '../data/initialContent.js';
 
 function ImageUploadInput({ label, value, onChange, placeholder = "https://..." }) {
   const [uploading, setUploading] = useState(false);
@@ -102,24 +103,48 @@ function ImageUploadInput({ label, value, onChange, placeholder = "https://..." 
   );
 }
 
-export default function ContentEditorModal({ isOpen, onClose, content, onSave }) {
-  if (!isOpen) return null;
+const PAGE_TO_EDITOR_TAB = {
+  home: 'hero_intro',
+  cfp: 'cfp',
+  dates: 'dates',
+  committees: 'committees',
+  sponsors: 'sponsors',
+  registration: 'registration',
+  gallery: 'gallery',
+};
 
-  const [activeTab, setActiveTab] = useState('hero_intro');
-  const [formData, setFormData] = useState(JSON.parse(JSON.stringify(content)));
+export default function ContentEditorModal({ isOpen, onClose, content, onSave, currentPage = 'home' }) {
+  const resolvedInitialTab = PAGE_TO_EDITOR_TAB[currentPage] || 'hero_intro';
+
+  const [activeTab, setActiveTab] = useState(resolvedInitialTab);
+  const [formData, setFormData] = useState(() => (content ? JSON.parse(JSON.stringify(content)) : {}));
   const [saveStatus, setSaveStatus] = useState(null);
   const [isSaving, setIsSaving] = useState(false);
   const tabsContainerRef = useRef(null);
+  const tabButtonRefs = useRef({});
 
-  // Synchronize local form data whenever modal opens or content updates
+  // Synchronize local form data and open the editor tab matching the active page
   useEffect(() => {
-    if (isOpen && content) {
-      setFormData(JSON.parse(JSON.stringify(content)));
+    if (isOpen) {
+      if (content) {
+        setFormData(JSON.parse(JSON.stringify(content)));
+      }
+      setActiveTab(PAGE_TO_EDITOR_TAB[currentPage] || 'hero_intro');
     }
-  }, [isOpen, content]);
+  }, [isOpen, content, currentPage]);
+
+  // Ensure the active editor tab button scrolls into view in the horizontal tab bar
+  useEffect(() => {
+    if (!isOpen) return;
+    const btn = tabButtonRefs.current[activeTab];
+    if (btn && typeof btn.scrollIntoView === 'function') {
+      btn.scrollIntoView({ behavior: 'smooth', block: 'nearest', inline: 'center' });
+    }
+  }, [isOpen, activeTab]);
 
   // Enable horizontal mouse-wheel scrolling across the tabs bar without showing a scrollbar
   useEffect(() => {
+    if (!isOpen) return;
     const el = tabsContainerRef.current;
     if (!el) return;
 
@@ -133,6 +158,8 @@ export default function ContentEditorModal({ isOpen, onClose, content, onSave })
     el.addEventListener('wheel', handleWheel, { passive: false });
     return () => el.removeEventListener('wheel', handleWheel);
   }, [isOpen]);
+
+  if (!isOpen) return null;
 
   const handleSave = async () => {
     setIsSaving(true);
@@ -254,14 +281,153 @@ export default function ContentEditorModal({ isOpen, onClose, content, onSave })
     setFormData({ ...formData, gallery: updated });
   };
 
+  // Helper getters & updaters for Call for Papers
+  const cfpDefaults = initialContent.call_for_papers || {};
+  const cfpData = { ...cfpDefaults, ...(formData.call_for_papers || {}) };
+
+  const updateCfp = (patch) => {
+    setFormData({
+      ...formData,
+      call_for_papers: { ...cfpData, ...patch }
+    });
+  };
+
+  const addCfpTextSection = () => {
+    const existing = cfpData.text_sections || [];
+    const nextAccent = existing.length % 2 === 0 ? 'blue' : 'green';
+    updateCfp({
+      text_sections: [
+        ...existing,
+        {
+          id: `cfp-sec-${Date.now()}`,
+          heading: 'New Category Section',
+          accent: nextAccent,
+          body: 'Enter section details here...'
+        }
+      ]
+    });
+  };
+
+  const deleteCfpTextSection = (idx) => {
+    const updated = [...(cfpData.text_sections || [])];
+    updated.splice(idx, 1);
+    updateCfp({ text_sections: updated });
+  };
+
+  const addCfpLink = () => {
+    const existing = cfpData.links || [];
+    updateCfp({
+      links: [
+        ...existing,
+        {
+          name: 'New Author Resource',
+          desc: 'Short description of the template, guideline, or policy link.',
+          url: 'https://',
+          type: 'link',
+          badge: 'Resource'
+        }
+      ]
+    });
+  };
+
+  const deleteCfpLink = (idx) => {
+    const updated = [...(cfpData.links || [])];
+    updated.splice(idx, 1);
+    updateCfp({ links: updated });
+  };
+
+  const addTrack = () => {
+    const existing = formData.tracks || [];
+    const nextNum = String(existing.length + 1).padStart(2, '0');
+    setFormData({
+      ...formData,
+      tracks: [
+        ...existing,
+        {
+          id: `track-${Date.now()}`,
+          number: nextNum,
+          name: 'New Conference Track',
+          scope: 'Topics of interest and thematic scope for this track.',
+          color: 'from-blue-600 to-indigo-600'
+        }
+      ]
+    });
+  };
+
+  const deleteTrack = (idx) => {
+    const updated = [...(formData.tracks || [])];
+    updated.splice(idx, 1);
+    setFormData({ ...formData, tracks: updated });
+  };
+
+  const addImportantDate = () => {
+    const existing = formData.important_dates || [];
+    setFormData({
+      ...formData,
+      important_dates: [
+        ...existing,
+        {
+          id: `d-${Date.now()}`,
+          event: 'New Milestone Event',
+          date: 'December 31, 2027',
+          status: 'Auto',
+          highlight: false
+        }
+      ]
+    });
+  };
+
+  const deleteImportantDate = (idx) => {
+    const updated = [...(formData.important_dates || [])];
+    updated.splice(idx, 1);
+    setFormData({ ...formData, important_dates: updated });
+  };
+
+  const COMMITTEE_CATEGORIES = [
+    { key: 'chiefPatron', label: 'Chief Patron' },
+    { key: 'patrons', label: 'Patrons' },
+    { key: 'chairs', label: 'General Conference Chairs & Co-Chairs' },
+    { key: 'steering', label: 'Steering Committee' },
+    { key: 'advisoryInternational', label: 'International Advisory Board' },
+    { key: 'advisoryNational', label: 'National Advisory Board' }
+  ];
+
+  const addCommitteeMember = (categoryKey) => {
+    const existing = formData.committees?.[categoryKey] || [];
+    setFormData({
+      ...formData,
+      committees: {
+        ...(formData.committees || {}),
+        [categoryKey]: [
+          ...existing,
+          { name: 'New Committee Member', role: '', affiliation: '' }
+        ]
+      }
+    });
+  };
+
+  const deleteCommitteeMember = (categoryKey, idx) => {
+    const updated = [...(formData.committees?.[categoryKey] || [])];
+    updated.splice(idx, 1);
+    setFormData({
+      ...formData,
+      committees: {
+        ...(formData.committees || {}),
+        [categoryKey]: updated
+      }
+    });
+  };
+
   const tabs = [
     { id: 'hero_intro', label: 'Hero, Intro & Scope' },
     { id: 'speakers', label: 'Keynote Speakers' },
     { id: 'news', label: 'Latest News' },
     { id: 'prev_events', label: 'Other Events' },
     { id: 'sponsors', label: 'Sponsors' },
+    { id: 'cfp', label: 'Call for Papers' },
     { id: 'tracks', label: 'Conference Tracks' },
     { id: 'dates', label: 'Important Dates' },
+    { id: 'committees', label: 'Committees' },
     { id: 'registration', label: 'Registration & Fees' },
     { id: 'gallery', label: 'Gallery Photos' },
   ];
@@ -302,6 +468,7 @@ export default function ContentEditorModal({ isOpen, onClose, content, onSave })
           {tabs.map((tab) => (
             <button
               key={tab.id}
+              ref={(el) => { tabButtonRefs.current[tab.id] = el; }}
               onClick={() => setActiveTab(tab.id)}
               className={`py-3 px-3 transition-colors whitespace-nowrap cursor-pointer border-b-2 shrink-0 ${
                 activeTab === tab.id
@@ -994,18 +1161,467 @@ export default function ContentEditorModal({ isOpen, onClose, content, onSave })
             </div>
           )}
 
+          {/* 5B. Call for Papers (Full Page Content) */}
+          {activeTab === 'cfp' && (
+            <div className="space-y-8">
+
+              {/* Header Banner */}
+              <div className="space-y-3">
+                <h3 className="text-sm font-bold uppercase tracking-wider text-brand-navy">
+                  Header Banner
+                </h3>
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                  <div>
+                    <label className="block text-[10px] font-bold uppercase text-slate-600 mb-1">
+                      Page Title
+                    </label>
+                    <input
+                      type="text"
+                      value={cfpData.header_title ?? ''}
+                      onChange={(e) => updateCfp({ header_title: e.target.value })}
+                      className="w-full px-3 py-2 border border-slate-300 font-bold"
+                    />
+                  </div>
+                  <div>
+                    <label className="block text-[10px] font-bold uppercase text-slate-600 mb-1">
+                      Header Badges (One per line)
+                    </label>
+                    <textarea
+                      rows={2}
+                      value={(cfpData.header_badges || []).join('\n')}
+                      onChange={(e) =>
+                        updateCfp({
+                          header_badges: e.target.value.split('\n').map((s) => s.trim()).filter(Boolean)
+                        })
+                      }
+                      className="w-full px-3 py-1.5 border border-slate-300 resize-none"
+                    />
+                  </div>
+                </div>
+                <div>
+                  <label className="block text-[10px] font-bold uppercase text-slate-600 mb-1">
+                    Header Subtitle / Intro Paragraph
+                  </label>
+                  <textarea
+                    rows={2}
+                    value={cfpData.scope_intro ?? ''}
+                    onChange={(e) => updateCfp({ scope_intro: e.target.value })}
+                    className="w-full px-3 py-2 border border-slate-300 resize-none"
+                  />
+                </div>
+              </div>
+
+              {/* Submission Bar */}
+              <div className="space-y-3 pt-2">
+                <h3 className="text-sm font-bold uppercase tracking-wider text-brand-navy">
+                  Submission Section
+                </h3>
+                <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                  <div>
+                    <label className="block text-[10px] font-bold uppercase text-slate-600 mb-1">
+                      Submission Heading
+                    </label>
+                    <input
+                      type="text"
+                      value={cfpData.submission_heading ?? ''}
+                      onChange={(e) => updateCfp({ submission_heading: e.target.value })}
+                      className="w-full px-3 py-1.5 border border-slate-300 font-semibold"
+                    />
+                  </div>
+                  <div>
+                    <label className="block text-[10px] font-bold uppercase text-slate-600 mb-1">
+                      Primary Button Label
+                    </label>
+                    <input
+                      type="text"
+                      value={cfpData.submission_btn_label ?? ''}
+                      onChange={(e) => updateCfp({ submission_btn_label: e.target.value })}
+                      className="w-full px-3 py-1.5 border border-slate-300 font-semibold"
+                    />
+                  </div>
+                  <div>
+                    <label className="block text-[10px] font-bold uppercase text-slate-600 mb-1">
+                      CMT Portal URL
+                    </label>
+                    <input
+                      type="text"
+                      value={cfpData.cmt_url ?? ''}
+                      onChange={(e) => updateCfp({ cmt_url: e.target.value })}
+                      className="w-full px-3 py-1.5 border border-slate-300 font-mono text-[11px]"
+                    />
+                  </div>
+                </div>
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                  <div>
+                    <label className="block text-[10px] font-bold uppercase text-slate-600 mb-1">
+                      Optional Secondary Button Label (e.g. PhD Award Portal)
+                    </label>
+                    <input
+                      type="text"
+                      value={cfpData.secondary_btn_label ?? ''}
+                      onChange={(e) => updateCfp({ secondary_btn_label: e.target.value })}
+                      className="w-full px-3 py-1.5 border border-slate-300"
+                    />
+                  </div>
+                  <div>
+                    <label className="block text-[10px] font-bold uppercase text-slate-600 mb-1">
+                      Optional Secondary Button URL (leave empty to hide)
+                    </label>
+                    <input
+                      type="text"
+                      placeholder="https://..."
+                      value={cfpData.secondary_btn_url ?? ''}
+                      onChange={(e) => updateCfp({ secondary_btn_url: e.target.value })}
+                      className="w-full px-3 py-1.5 border border-slate-300 font-mono text-[11px]"
+                    />
+                  </div>
+                </div>
+              </div>
+
+              {/* Scope & Variable Categories (Text Sections) */}
+              <div className="space-y-3 pt-2">
+                <div className="flex items-center justify-between">
+                  <h3 className="text-sm font-bold uppercase tracking-wider text-brand-navy">
+                    Scope & Variable Text Categories
+                  </h3>
+                  <button
+                    type="button"
+                    onClick={addCfpTextSection}
+                    className="inline-flex items-center gap-1.5 px-3 py-1.5 bg-brand-green text-white font-bold uppercase tracking-wider text-[11px] hover:bg-emerald-700 cursor-pointer"
+                  >
+                    <Plus className="w-3.5 h-3.5" />
+                    <span>Add Category Section</span>
+                  </button>
+                </div>
+
+                <div className="space-y-3">
+                  {(cfpData.text_sections || []).map((sec, idx) => (
+                    <div key={sec.id || idx} className="bg-white p-4 border border-slate-300 space-y-3">
+                      <div className="flex items-center justify-between gap-3">
+                        <span className="font-bold text-brand-navy">Section #{idx + 1}</span>
+                        <button
+                          type="button"
+                          onClick={() => deleteCfpTextSection(idx)}
+                          className="text-red-500 hover:text-red-700 p-1 cursor-pointer"
+                          title="Delete Section"
+                        >
+                          <Trash2 className="w-4 h-4" />
+                        </button>
+                      </div>
+                      <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                        <div className="sm:col-span-2">
+                          <label className="block text-[10px] font-bold uppercase text-slate-500 mb-0.5">Category Heading</label>
+                          <input
+                            type="text"
+                            value={sec.heading}
+                            onChange={(e) => {
+                              const updated = [...(cfpData.text_sections || [])];
+                              updated[idx] = { ...updated[idx], heading: e.target.value };
+                              updateCfp({ text_sections: updated });
+                            }}
+                            className="w-full px-2.5 py-1.5 border border-slate-300 font-bold"
+                          />
+                        </div>
+                        <div>
+                          <label className="block text-[10px] font-bold uppercase text-slate-500 mb-0.5">Accent Border</label>
+                          <select
+                            value={sec.accent || 'blue'}
+                            onChange={(e) => {
+                              const updated = [...(cfpData.text_sections || [])];
+                              updated[idx] = { ...updated[idx], accent: e.target.value };
+                              updateCfp({ text_sections: updated });
+                            }}
+                            className="w-full px-2.5 py-1.5 border border-slate-300 bg-white font-semibold"
+                          >
+                            <option value="blue">Azure Blue</option>
+                            <option value="green">Leaf Green</option>
+                          </select>
+                        </div>
+                      </div>
+                      <div>
+                        <label className="block text-[10px] font-bold uppercase text-slate-500 mb-0.5">Content Text</label>
+                        <textarea
+                          rows={3}
+                          value={sec.body}
+                          onChange={(e) => {
+                            const updated = [...(cfpData.text_sections || [])];
+                            updated[idx] = { ...updated[idx], body: e.target.value };
+                            updateCfp({ text_sections: updated });
+                          }}
+                          className="w-full px-2.5 py-1.5 border border-slate-300 resize-none"
+                        />
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              </div>
+
+              {/* Author Guidelines Section */}
+              <div className="space-y-3 pt-2">
+                <h3 className="text-sm font-bold uppercase tracking-wider text-brand-navy">
+                  Author Guidelines Section
+                </h3>
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                  <div>
+                    <label className="block text-[10px] font-bold uppercase text-slate-600 mb-1">
+                      Guidelines Heading
+                    </label>
+                    <input
+                      type="text"
+                      value={cfpData.guidelines_heading ?? ''}
+                      onChange={(e) => updateCfp({ guidelines_heading: e.target.value })}
+                      className="w-full px-3 py-1.5 border border-slate-300 font-semibold"
+                    />
+                  </div>
+                  <div>
+                    <label className="block text-[10px] font-bold uppercase text-slate-600 mb-1">
+                      Short Concise Summary
+                    </label>
+                    <textarea
+                      rows={2}
+                      value={cfpData.guidelines_summary ?? ''}
+                      onChange={(e) => updateCfp({ guidelines_summary: e.target.value })}
+                      className="w-full px-3 py-1.5 border border-slate-300 resize-none"
+                    />
+                  </div>
+                </div>
+
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                  <div>
+                    <label className="block text-[10px] font-bold uppercase text-slate-600 mb-1">
+                      Author Guidelines File Label
+                    </label>
+                    <input
+                      type="text"
+                      value={cfpData.guidelines_download_label ?? ''}
+                      onChange={(e) => updateCfp({ guidelines_download_label: e.target.value })}
+                      className="w-full px-3 py-1.5 border border-slate-300"
+                    />
+                  </div>
+                  <div>
+                    <label className="block text-[10px] font-bold uppercase text-slate-600 mb-1">
+                      Author Guidelines Download URL (.pptx / .pdf)
+                    </label>
+                    <input
+                      type="text"
+                      value={cfpData.guidelines_download_url ?? ''}
+                      onChange={(e) => updateCfp({ guidelines_download_url: e.target.value })}
+                      className="w-full px-3 py-1.5 border border-slate-300 font-mono text-[11px]"
+                    />
+                  </div>
+                </div>
+
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                  <div>
+                    <label className="block text-[10px] font-bold uppercase text-slate-600 mb-1">
+                      Camera-Ready Instructions Label
+                    </label>
+                    <input
+                      type="text"
+                      value={cfpData.camera_ready_label ?? ''}
+                      onChange={(e) => updateCfp({ camera_ready_label: e.target.value })}
+                      className="w-full px-3 py-1.5 border border-slate-300"
+                    />
+                  </div>
+                  <div>
+                    <label className="block text-[10px] font-bold uppercase text-slate-600 mb-1">
+                      Camera-Ready Instructions Download URL (.pdf)
+                    </label>
+                    <input
+                      type="text"
+                      value={cfpData.camera_ready_url ?? ''}
+                      onChange={(e) => updateCfp({ camera_ready_url: e.target.value })}
+                      className="w-full px-3 py-1.5 border border-slate-300 font-mono text-[11px]"
+                    />
+                  </div>
+                </div>
+
+                <div>
+                  <label className="block text-[10px] font-bold uppercase text-slate-600 mb-1">
+                    Collapsible Submission Checklist Items (One rule per line)
+                  </label>
+                  <textarea
+                    rows={4}
+                    value={(cfpData.guidelines || []).join('\n')}
+                    onChange={(e) =>
+                      updateCfp({
+                        guidelines: e.target.value.split('\n').filter(Boolean)
+                      })
+                    }
+                    className="w-full px-3 py-2 border border-slate-300 resize-none"
+                  />
+                </div>
+              </div>
+
+              {/* Tracks Section Headings & Badges */}
+              <div className="space-y-3 pt-2">
+                <h3 className="text-sm font-bold uppercase tracking-wider text-brand-navy">
+                  Tracks Section Metadata
+                </h3>
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                  <div>
+                    <label className="block text-[10px] font-bold uppercase text-slate-600 mb-1">
+                      Tracks Section Heading
+                    </label>
+                    <input
+                      type="text"
+                      value={cfpData.tracks_heading ?? ''}
+                      onChange={(e) => updateCfp({ tracks_heading: e.target.value })}
+                      className="w-full px-3 py-1.5 border border-slate-300 font-bold"
+                    />
+                  </div>
+                  <div>
+                    <label className="block text-[10px] font-bold uppercase text-slate-600 mb-1">
+                      Track Stream Tags (One per line)
+                    </label>
+                    <textarea
+                      rows={3}
+                      value={(cfpData.track_stream_badges || []).join('\n')}
+                      onChange={(e) =>
+                        updateCfp({
+                          track_stream_badges: e.target.value.split('\n').map((s) => s.trim()).filter(Boolean)
+                        })
+                      }
+                      className="w-full px-3 py-1.5 border border-slate-300 resize-none"
+                    />
+                  </div>
+                </div>
+              </div>
+
+              {/* Important Links & Templates */}
+              <div className="space-y-3 pt-2">
+                <div className="flex items-center justify-between">
+                  <h3 className="text-sm font-bold uppercase tracking-wider text-brand-navy">
+                    Important Links & Templates
+                  </h3>
+                  <button
+                    type="button"
+                    onClick={addCfpLink}
+                    className="inline-flex items-center gap-1.5 px-3 py-1.5 bg-brand-green text-white font-bold uppercase tracking-wider text-[11px] hover:bg-emerald-700 cursor-pointer"
+                  >
+                    <Plus className="w-3.5 h-3.5" />
+                    <span>Add Link Card</span>
+                  </button>
+                </div>
+
+                <div>
+                  <label className="block text-[10px] font-bold uppercase text-slate-600 mb-1">
+                    Section Heading
+                  </label>
+                  <input
+                    type="text"
+                    value={cfpData.links_heading ?? ''}
+                    onChange={(e) => updateCfp({ links_heading: e.target.value })}
+                    className="w-full px-3 py-1.5 border border-slate-300 font-bold"
+                  />
+                </div>
+
+                <div className="space-y-3">
+                  {(cfpData.links || []).map((link, idx) => (
+                    <div key={idx} className="bg-white p-4 border border-slate-300 space-y-3">
+                      <div className="flex items-center justify-between">
+                        <span className="font-bold text-brand-navy">Link #{idx + 1}: {link.name}</span>
+                        <button
+                          type="button"
+                          onClick={() => deleteCfpLink(idx)}
+                          className="text-red-500 hover:text-red-700 p-1 cursor-pointer"
+                          title="Delete Link"
+                        >
+                          <Trash2 className="w-4 h-4" />
+                        </button>
+                      </div>
+                      <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                        <div>
+                          <label className="block text-[10px] font-bold uppercase text-slate-500 mb-0.5">Title</label>
+                          <input
+                            type="text"
+                            value={link.name}
+                            onChange={(e) => {
+                              const updated = [...(cfpData.links || [])];
+                              updated[idx] = { ...updated[idx], name: e.target.value };
+                              updateCfp({ links: updated });
+                            }}
+                            className="w-full px-2.5 py-1.5 border border-slate-300 font-bold"
+                          />
+                        </div>
+                        <div>
+                          <label className="block text-[10px] font-bold uppercase text-slate-500 mb-0.5">Badge Tag</label>
+                          <input
+                            type="text"
+                            value={link.badge || ''}
+                            onChange={(e) => {
+                              const updated = [...(cfpData.links || [])];
+                              updated[idx] = { ...updated[idx], badge: e.target.value };
+                              updateCfp({ links: updated });
+                            }}
+                            className="w-full px-2.5 py-1.5 border border-slate-300"
+                          />
+                        </div>
+                      </div>
+                      <div>
+                        <label className="block text-[10px] font-bold uppercase text-slate-500 mb-0.5">Description</label>
+                        <input
+                          type="text"
+                          value={link.desc}
+                          onChange={(e) => {
+                            const updated = [...(cfpData.links || [])];
+                            updated[idx] = { ...updated[idx], desc: e.target.value };
+                            updateCfp({ links: updated });
+                          }}
+                          className="w-full px-2.5 py-1.5 border border-slate-300"
+                        />
+                      </div>
+                      <div>
+                        <label className="block text-[10px] font-bold uppercase text-slate-500 mb-0.5">Target URL</label>
+                        <input
+                          type="text"
+                          value={link.url}
+                          onChange={(e) => {
+                            const updated = [...(cfpData.links || [])];
+                            updated[idx] = { ...updated[idx], url: e.target.value };
+                            updateCfp({ links: updated });
+                          }}
+                          className="w-full px-2.5 py-1.5 border border-slate-300 font-mono text-[11px]"
+                        />
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              </div>
+
+            </div>
+          )}
+
           {/* 6. Conference Tracks */}
           {activeTab === 'tracks' && (
             <div className="space-y-4">
-              <p className="text-xs text-slate-600 font-medium">
-                Modify official conference tracks and topical scopes:
-              </p>
+              <div className="flex items-center justify-between">
+                <p className="text-xs text-slate-600 font-medium">
+                  Modify official conference tracks and topical scopes:
+                </p>
+                <button
+                  type="button"
+                  onClick={addTrack}
+                  className="inline-flex items-center gap-1.5 px-3 py-1.5 bg-brand-green text-white font-bold uppercase tracking-wider text-[11px] hover:bg-emerald-700 cursor-pointer"
+                >
+                  <Plus className="w-3.5 h-3.5" />
+                  <span>Add Track</span>
+                </button>
+              </div>
               {(formData.tracks || []).map((track, idx) => (
                 <div key={track.id || idx} className="p-4 bg-white border border-slate-300 space-y-2">
                   <div className="flex items-center gap-2">
-                    <span className="text-xs font-bold text-brand-navy bg-slate-100 px-2 py-0.5 border border-slate-200">
-                      Track {track.number}
-                    </span>
+                    <input
+                      type="text"
+                      value={track.number}
+                      onChange={(e) => {
+                        const updated = [...formData.tracks];
+                        updated[idx].number = e.target.value;
+                        setFormData({ ...formData, tracks: updated });
+                      }}
+                      className="w-16 text-center text-xs font-bold text-brand-navy bg-slate-100 px-2 py-1.5 border border-slate-200"
+                      title="Track Number / Code"
+                    />
                     <input
                       type="text"
                       value={track.name}
@@ -1016,6 +1632,14 @@ export default function ContentEditorModal({ isOpen, onClose, content, onSave })
                       }}
                       className="flex-1 px-3 py-1.5 text-xs font-bold border border-slate-300"
                     />
+                    <button
+                      type="button"
+                      onClick={() => deleteTrack(idx)}
+                      className="text-red-500 hover:text-red-700 p-1 cursor-pointer shrink-0"
+                      title="Delete Track"
+                    >
+                      <Trash2 className="w-4 h-4" />
+                    </button>
                   </div>
                   <textarea
                     rows={2}
@@ -1034,47 +1658,207 @@ export default function ContentEditorModal({ isOpen, onClose, content, onSave })
 
           {/* 7. Important Dates */}
           {activeTab === 'dates' && (
-            <div className="space-y-3">
-              <p className="text-xs text-slate-600 font-medium">
-                Update deadline ledger events and status tags:
-              </p>
-              {(formData.important_dates || []).map((d, idx) => (
-                <div key={d.id || idx} className="flex flex-col sm:flex-row items-center gap-3 p-3 bg-white border border-slate-300">
-                  <input
-                    type="text"
-                    value={d.event}
-                    onChange={(e) => {
-                      const updated = [...formData.important_dates];
-                      updated[idx].event = e.target.value;
-                      setFormData({ ...formData, important_dates: updated });
-                    }}
-                    className="flex-1 w-full px-3 py-1.5 text-xs font-semibold border border-slate-300"
-                  />
-                  <input
-                    type="text"
-                    value={d.date}
-                    onChange={(e) => {
-                      const updated = [...formData.important_dates];
-                      updated[idx].date = e.target.value;
-                      setFormData({ ...formData, important_dates: updated });
-                    }}
-                    className="w-full sm:w-44 px-3 py-1.5 text-xs font-medium border border-slate-300"
-                  />
-                  <select
-                    value={d.status}
-                    onChange={(e) => {
-                      const updated = [...formData.important_dates];
-                      updated[idx].status = e.target.value;
-                      setFormData({ ...formData, important_dates: updated });
-                    }}
-                    className="w-full sm:w-28 px-2 py-1.5 text-xs font-bold border border-slate-300 bg-white"
-                  >
-                    <option value="Active">Active</option>
-                    <option value="Upcoming">Upcoming</option>
-                    <option value="Closed">Closed</option>
-                  </select>
+            <div className="space-y-6">
+              <div className="space-y-3">
+                <h3 className="text-sm font-bold uppercase tracking-wider text-brand-navy">
+                  Header Banner
+                </h3>
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                  <div>
+                    <label className="block text-[10px] font-bold uppercase text-slate-600 mb-1">
+                      Page Title
+                    </label>
+                    <input
+                      type="text"
+                      value={formData.dates_meta?.heading ?? initialContent.dates_meta?.heading ?? ''}
+                      onChange={(e) =>
+                        setFormData({
+                          ...formData,
+                          dates_meta: { ...(formData.dates_meta || initialContent.dates_meta), heading: e.target.value }
+                        })
+                      }
+                      className="w-full px-3 py-1.5 border border-slate-300 font-bold"
+                    />
+                  </div>
+                  <div>
+                    <label className="block text-[10px] font-bold uppercase text-slate-600 mb-1">
+                      Timezone / Submission Notice
+                    </label>
+                    <textarea
+                      rows={2}
+                      value={formData.dates_meta?.subtitle ?? initialContent.dates_meta?.subtitle ?? ''}
+                      onChange={(e) =>
+                        setFormData({
+                          ...formData,
+                          dates_meta: { ...(formData.dates_meta || initialContent.dates_meta), subtitle: e.target.value }
+                        })
+                      }
+                      className="w-full px-3 py-1.5 border border-slate-300 resize-none"
+                    />
+                  </div>
                 </div>
-              ))}
+              </div>
+
+              <div className="space-y-3">
+                <div className="flex items-center justify-between gap-2">
+                  <p className="text-xs text-slate-600 font-medium">
+                    Manage milestone events (automatically orders chronologically & updates the Eco-Roadmap):
+                  </p>
+                  <button
+                    type="button"
+                    onClick={addImportantDate}
+                    className="inline-flex items-center gap-1.5 px-3 py-1.5 bg-brand-green text-white font-bold uppercase tracking-wider text-[11px] hover:bg-emerald-700 cursor-pointer shrink-0"
+                  >
+                    <Plus className="w-3.5 h-3.5" />
+                    <span>Add Milestone</span>
+                  </button>
+                </div>
+
+                {(formData.important_dates || []).map((d, idx) => (
+                  <div key={d.id || idx} className="flex flex-col sm:flex-row items-stretch sm:items-center gap-2.5 p-3 bg-white border border-slate-300">
+                    <input
+                      type="text"
+                      value={d.event}
+                      placeholder="Milestone Event"
+                      onChange={(e) => {
+                        const updated = [...formData.important_dates];
+                        updated[idx] = { ...updated[idx], event: e.target.value };
+                        setFormData({ ...formData, important_dates: updated });
+                      }}
+                      className="flex-1 w-full px-3 py-1.5 text-xs font-semibold border border-slate-300"
+                    />
+                    <input
+                      type="text"
+                      value={d.date}
+                      placeholder="e.g. December 15, 2027"
+                      onChange={(e) => {
+                        const updated = [...formData.important_dates];
+                        updated[idx] = { ...updated[idx], date: e.target.value };
+                        setFormData({ ...formData, important_dates: updated });
+                      }}
+                      className="w-full sm:w-44 px-3 py-1.5 text-xs font-medium border border-slate-300"
+                    />
+                    <select
+                      value={d.status}
+                      onChange={(e) => {
+                        const updated = [...formData.important_dates];
+                        updated[idx] = { ...updated[idx], status: e.target.value };
+                        setFormData({ ...formData, important_dates: updated });
+                      }}
+                      className="w-full sm:w-32 px-2 py-1.5 text-xs font-bold border border-slate-300 bg-white"
+                    >
+                      <option value="Auto">Auto (by Date)</option>
+                      <option value="Active">Active</option>
+                      <option value="Upcoming">Upcoming</option>
+                      <option value="Closed">Closed</option>
+                    </select>
+                    <label className="inline-flex items-center gap-1.5 text-[11px] font-bold text-slate-700 px-2 py-1 bg-slate-50 border border-slate-200 cursor-pointer shrink-0 select-none">
+                      <input
+                        type="checkbox"
+                        checked={Boolean(d.highlight)}
+                        onChange={(e) => {
+                          const updated = [...formData.important_dates];
+                          updated[idx] = { ...updated[idx], highlight: e.target.checked };
+                          setFormData({ ...formData, important_dates: updated });
+                        }}
+                        className="accent-[#FF6600]"
+                      />
+                      <span>Crucial</span>
+                    </label>
+                    <button
+                      type="button"
+                      onClick={() => deleteImportantDate(idx)}
+                      className="text-red-500 hover:text-red-700 p-1.5 cursor-pointer self-end sm:self-center shrink-0"
+                      title="Delete Milestone"
+                    >
+                      <Trash2 className="w-4 h-4" />
+                    </button>
+                  </div>
+                ))}
+              </div>
+            </div>
+          )}
+
+          {/* 7B. Committees */}
+          {activeTab === 'committees' && (
+            <div className="space-y-6">
+              {COMMITTEE_CATEGORIES.map((cat) => {
+                const members = formData.committees?.[cat.key] || [];
+                return (
+                  <div key={cat.key} className="space-y-2.5">
+                    <div className="flex items-center justify-between gap-2">
+                      <h3 className="text-sm font-bold uppercase tracking-wider text-brand-navy">
+                        {cat.label}
+                      </h3>
+                      <button
+                        type="button"
+                        onClick={() => addCommitteeMember(cat.key)}
+                        className="inline-flex items-center gap-1 px-2.5 py-1 bg-brand-green text-white font-bold uppercase tracking-wider text-[10px] hover:bg-emerald-700 cursor-pointer shrink-0"
+                      >
+                        <Plus className="w-3 h-3" />
+                        <span>Add Member</span>
+                      </button>
+                    </div>
+
+                    <div className="space-y-2">
+                      {members.map((m, idx) => (
+                        <div key={idx} className="grid grid-cols-1 sm:grid-cols-12 gap-2 p-2.5 bg-white border border-slate-300 items-center">
+                          <input
+                            type="text"
+                            placeholder="Name"
+                            value={m.name || ''}
+                            onChange={(e) => {
+                              const updated = [...members];
+                              updated[idx] = { ...updated[idx], name: e.target.value };
+                              setFormData({
+                                ...formData,
+                                committees: { ...(formData.committees || {}), [cat.key]: updated }
+                              });
+                            }}
+                            className="sm:col-span-4 px-2.5 py-1.5 text-xs font-bold border border-slate-300"
+                          />
+                          <input
+                            type="text"
+                            placeholder="Role / Title (optional)"
+                            value={m.role || ''}
+                            onChange={(e) => {
+                              const updated = [...members];
+                              updated[idx] = { ...updated[idx], role: e.target.value };
+                              setFormData({
+                                ...formData,
+                                committees: { ...(formData.committees || {}), [cat.key]: updated }
+                              });
+                            }}
+                            className="sm:col-span-3 px-2.5 py-1.5 text-xs border border-slate-300"
+                          />
+                          <input
+                            type="text"
+                            placeholder="Affiliation / Institution"
+                            value={m.affiliation || ''}
+                            onChange={(e) => {
+                              const updated = [...members];
+                              updated[idx] = { ...updated[idx], affiliation: e.target.value };
+                              setFormData({
+                                ...formData,
+                                committees: { ...(formData.committees || {}), [cat.key]: updated }
+                              });
+                            }}
+                            className="sm:col-span-4 px-2.5 py-1.5 text-xs border border-slate-300"
+                          />
+                          <button
+                            type="button"
+                            onClick={() => deleteCommitteeMember(cat.key, idx)}
+                            className="sm:col-span-1 text-red-500 hover:text-red-700 p-1 cursor-pointer justify-self-end sm:justify-self-center"
+                            title="Delete Member"
+                          >
+                            <Trash2 className="w-4 h-4" />
+                          </button>
+                        </div>
+                      ))}
+                    </div>
+                  </div>
+                );
+              })}
             </div>
           )}
 

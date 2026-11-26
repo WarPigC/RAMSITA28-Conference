@@ -159,6 +159,7 @@ export default function App() {
         onClose={() => setIsEditorOpen(false)}
         content={content}
         onSave={handleSaveContent}
+        currentPage={activeTab}
       />
     </div>
   );

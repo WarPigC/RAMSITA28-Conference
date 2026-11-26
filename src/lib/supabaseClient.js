@@ -121,6 +121,7 @@ export async function fetchConferenceContent() {
     important_dates: datesRes.data && datesRes.data.length > 0
       ? datesRes.data.map(d => ({ ...d, highlight: Boolean(d.highlight) }))
       : initialContent.important_dates,
+    dates_meta: { ...initialContent.dates_meta, ...(settings.dates_meta || {}) },
     speakers: speakersRes.data && speakersRes.data.length > 0 ? speakersRes.data : initialContent.speakers,
     latest_news: newsRes.data && newsRes.data.length > 0 ? newsRes.data : initialContent.latest_news,
     previous_events: eventsRes.data && eventsRes.data.length > 0 ? eventsRes.data : initialContent.previous_events,
@@ -164,6 +165,7 @@ export async function saveConferenceContent(data) {
     { key: 'usps', value: JSON.stringify(data.usps || []) },
     { key: 'intro_scope', value: JSON.stringify(data.intro_scope || {}) },
     { key: 'call_for_papers', value: JSON.stringify(data.call_for_papers || {}) },
+    { key: 'dates_meta', value: JSON.stringify(data.dates_meta || {}) },
     { key: 'about', value: JSON.stringify(data.about || {}) },
     { key: 'sponsors', value: JSON.stringify(data.sponsors || {}) },
     { key: 'contact', value: JSON.stringify(data.contact || {}) },
@@ -288,6 +290,29 @@ export async function saveConferenceContent(data) {
     }));
     if (feeRows.length > 0) {
       await supabase.from('registration_fees').insert(feeRows);
+    }
+  }
+
+  // 8B. Replace Committee Members
+  if (data.committees && typeof data.committees === 'object') {
+    await supabase.from('committee_members').delete().neq('id', '___');
+    const memberRows = [];
+    Object.entries(data.committees).forEach(([category, list]) => {
+      if (Array.isArray(list)) {
+        list.forEach((m) => {
+          memberRows.push({
+            id: `${category}-${memberRows.length}-${Date.now()}`,
+            category,
+            name: m.name || '',
+            role: m.role || '',
+            affiliation: m.affiliation || '',
+            display_order: memberRows.length
+          });
+        });
+      }
+    });
+    if (memberRows.length > 0) {
+      await supabase.from('committee_members').insert(memberRows);
     }
   }
 

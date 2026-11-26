@@ -78,43 +78,82 @@ export const initialContent = {
     "scope_heading": "Scope & Core Objectives"
   },
   "call_for_papers": {
+    "header_title": "Call for Papers — RAMSITA 2028",
+    "scope_intro": "Inviting original, unpublished research contributions exploring sustainable intelligent technologies, AI, IoT, cybersecurity, and next-generation engineering applications.",
+    "header_badges": [
+      "Atlantis Press (Springer Nature) AISR",
+      "Double-Blind Peer Review",
+      "Fast-Track Scopus Journal"
+    ],
+    "submission_heading": "Submit Paper via Microsoft CMT",
+    "submission_btn_label": "Open Microsoft CMT Portal",
+    "cmt_url": "https://cmt3.research.microsoft.com",
+    "secondary_btn_label": "Open Best PhD Thesis Award Portal",
+    "secondary_btn_url": "",
+    "guidelines_heading": "Author Guidelines & Instructions",
+    "guidelines_summary": "Prepare your manuscript strictly using the Springer Nature Atlantis Press AISR templates. Maximum paper length is 12 pages (additional pages cost ₹500 / 10 EUR per page), with similarity index strictly below 15%.",
+    "guidelines_download_label": "Author Guidelines (.pptx)",
+    "guidelines_download_url": "https://assets.ctfassets.net/b4d0t67iwrjs/6JQ1lOOLTq8NFpsKLyPs0K/b59bee75880736845ffdca2ce00273c2/Proceedings_-_Author_guidelines__V8_20240304.pptx",
+    "camera_ready_label": "Camera-Ready Instructions (.pdf)",
+    "camera_ready_url": "https://ijaitr.in/conference/wp-content/uploads/2024/12/Guidelines-latest-1.pdf",
+    "guidelines": [
+      "Manuscripts must be formatted strictly according to the Atlantis Press (Springer Nature) AISR proceedings template.",
+      "Maximum paper length is 12 pages. Additional pages will cost ₹500 (INR) per page, and 10 EUR per page for foreign authors.",
+      "Similarity index must be strictly below 15% (with no single source exceeding 3%) evaluated using Turnitin / iThenticate / SimCheck.",
+      "Submissions must be made electronically in PDF format via Microsoft CMT and follow double-blind peer review requirements.",
+      "Accepted papers must be presented by at least one registered author either in-person at AITR Indore or virtually."
+    ],
+    "text_sections": [
+      {
+        "id": "cfp-sec-scope",
+        "heading": "Scope",
+        "accent": "blue",
+        "body": "Our conference fosters discussions and collaborations across diverse fields to advance intelligent and sustainable solutions. We include sessions showcasing real-world applications and case studies, demonstrating the positive impact of technologies like AI, IoT, data science, blockchain, smart computing, VLSI, and 5G in various industrial and educational sectors. Attendees gain valuable insights into implementation and outcomes while exploring tracks including, but not limited to, the areas listed below."
+      },
+      {
+        "id": "cfp-sec-cmt",
+        "heading": "Peer Review & CMT",
+        "accent": "green",
+        "body": "The Microsoft CMT service is used for managing the peer-reviewing process for this conference. This service was provided for free by Microsoft and they bore all expenses, including costs for Azure cloud services as well as for software development and support. All submissions undergo rigorous peer review to ensure high technical quality and originality."
+      }
+    ],
+    "tracks_heading": "Conference Tracks & Scope",
+    "track_stream_badges": [
+      "Atlantis Press AISR Series",
+      "Eligible for Best Paper Award",
+      "Fast-Track BJIT Consideration"
+    ],
+    "links_heading": "Templates, Submission & Policy Links",
     "links": [
       {
-        "url": "https://www.atlantis-press.com/proceedings/series/aisr/publishing",
-        "desc": "Official Atlantis Press LaTeX authoring kit with bibtex and sample paper files.",
-        "name": "Springer Nature AISR LaTeX Template",
+        "url": "https://assets.ctfassets.net/b4d0t67iwrjs/6HjuuxMB8tryYfLtWhcT3a/715489d26bdf68def035a1e24f67e2d0/LaTex_Package.zip",
+        "desc": "Official Atlantis Press LaTeX authoring kit (.zip) with bibtex and sample paper files.",
+        "name": "Springer Nature AISR LaTeX Package",
         "type": "zip",
         "badge": "LaTeX Kit"
       },
       {
-        "url": "https://www.atlantis-press.com/proceedings/series/aisr/publishing",
-        "desc": "Standard Springer Nature AISR MS Word formatting guideline document.",
-        "name": "Microsoft Word Template (.docx)",
+        "url": "https://assets.ctfassets.net/b4d0t67iwrjs/61D4gQKQaJuqyRIB8i5h8h/0e1b497360ae6c6d0e04fdf5d776a9e2/Word_Template.zip",
+        "desc": "Standard Springer Nature AISR MS Word formatting template archive (.zip).",
+        "name": "Microsoft Word Template",
         "type": "docx",
         "badge": "Word Template"
       },
       {
-        "url": "https://cmt3.research.microsoft.com",
-        "desc": "Official submission management platform for RAMSITA 2028 author paper uploading.",
-        "name": "Microsoft CMT Submission Portal",
-        "type": "portal",
-        "badge": "CMT System"
+        "url": "https://www.springer.com/gp/authors-editors/conference-proceedings/conference-proceedings-guidelines",
+        "desc": "Official Springer Nature formatting instructions and proceedings preparation guidelines.",
+        "name": "Springer Proceedings Guidelines",
+        "type": "guidelines",
+        "badge": "Springer"
       },
       {
-        "url": "https://www.springernature.com/gp/policies/editorial-policies",
-        "desc": "COPE-compliant ethical principles, plagiarism threshold (<15%), and authorship criteria.",
-        "name": "Publication Ethics & Malpractice Policy",
+        "url": "https://www.springernature.com/gp/authors/publish-a-book/step-by-step-conference-proceedings",
+        "desc": "Permission guide for third-party images, figures, and COPE ethical author conduct.",
+        "name": "Third-Party Material & Code of Conduct",
         "type": "policy",
-        "badge": "COPE Ethics"
+        "badge": "Code of Conduct"
       }
-    ],
-    "guidelines": [
-      "Manuscripts must be formatted strictly according to the Atlantis Press (Springer Nature) AISR proceedings template.",
-      "Paper length should be between 4 and 6 pages (maximum 8 pages including references, with extra page charges applicable beyond 6 pages).",
-      "Similarity index must be strictly below 15% (with no single source exceeding 3%) evaluated using Turnitin / iThenticate / SimCheck.",
-      "Submissions must be made electronically in PDF format via Microsoft CMT."
-    ],
-    "scope_intro": "RAMSITA 2028 invites high-quality original research manuscripts detailing pioneering technological advances, theoretical models, and real-world implementations across 7 primary tracks and 1 special doctoral award track. All submitted papers will undergo rigorous double-blind peer review by at least two international domain experts."
+    ]
   },
   "tracks": [
     {
@@ -174,6 +213,10 @@ export const initialContent = {
       "color": "from-amber-500 to-orange-600"
     }
   ],
+  "dates_meta": {
+    "heading": "Important Dates & Deadlines",
+    "subtitle": "All deadlines are set to 23:59 Indian Standard Time (IST) / GMT+5:30."
+  },
   "important_dates": [
     {
       "id": "d1",
