@@ -575,8 +575,8 @@ export default function ContentEditorModal({ isOpen, onClose, content, onSave, c
               ref={(el) => { tabButtonRefs.current[tab.id] = el; }}
               onClick={() => setActiveTab(tab.id)}
               className={`py-3 px-3 transition-colors whitespace-nowrap cursor-pointer border-b-2 shrink-0 ${activeTab === tab.id
-                  ? 'border-brand-navy text-brand-navy bg-white font-black'
-                  : 'border-transparent text-slate-600 hover:text-slate-900 font-semibold'
+                ? 'border-brand-navy text-brand-navy bg-white font-black'
+                : 'border-transparent text-slate-600 hover:text-slate-900 font-semibold'
                 }`}
             >
               {tab.label}
@@ -1189,77 +1189,249 @@ export default function ContentEditorModal({ isOpen, onClose, content, onSave, c
 
           {/* 5. Sponsors */}
           {activeTab === 'sponsors' && (
-            <div className="space-y-4">
-              <div className="flex items-center justify-between">
-                <p className="text-xs text-slate-600 font-medium">
-                  Manage sponsor & collaborator logos (continuous sliding marquee on Home tab):
-                </p>
-                <button
-                  onClick={addSponsorLogo}
-                  className="inline-flex items-center gap-1.5 px-3 py-1.5 bg-brand-green text-white font-bold uppercase tracking-wider text-[11px] hover:bg-emerald-700 cursor-pointer"
-                >
-                  <Plus className="w-3.5 h-3.5" />
-                  <span>Add Sponsor Logo</span>
-                </button>
+            <div className="space-y-8">
+              {/* Header & Opportunities Content */}
+              <div className="space-y-3">
+                <h3 className="text-sm font-bold uppercase tracking-wider text-brand-navy">
+                  Sponsors Page Header & Sponsorship Opportunities
+                </h3>
+
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                  <div>
+                    <label className="block text-[10px] font-bold uppercase text-slate-600 mb-1">
+                      Page Title
+                    </label>
+                    <input
+                      type="text"
+                      value={formData.sponsors?.title ?? initialContent.sponsors.title}
+                      onChange={(e) =>
+                        setFormData({
+                          ...formData,
+                          sponsors: { ...(initialContent.sponsors || {}), ...(formData.sponsors || {}), title: e.target.value }
+                        })
+                      }
+                      className="w-full px-3 py-1.5 border border-slate-300 font-bold"
+                    />
+                  </div>
+                  <div>
+                    <label className="block text-[10px] font-bold uppercase text-slate-600 mb-1">
+                      Header Subtitle / Pitch
+                    </label>
+                    <textarea
+                      rows={2}
+                      value={formData.sponsors?.pitch ?? initialContent.sponsors.pitch}
+                      onChange={(e) =>
+                        setFormData({
+                          ...formData,
+                          sponsors: { ...(initialContent.sponsors || {}), ...(formData.sponsors || {}), pitch: e.target.value }
+                        })
+                      }
+                      className="w-full px-3 py-1.5 border border-slate-300 resize-none"
+                    />
+                  </div>
+                </div>
+
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                  <div>
+                    <label className="block text-[10px] font-bold uppercase text-slate-600 mb-1">
+                      Left Section Heading
+                    </label>
+                    <input
+                      type="text"
+                      value={formData.sponsors?.opportunity_heading ?? initialContent.sponsors.opportunity_heading}
+                      onChange={(e) =>
+                        setFormData({
+                          ...formData,
+                          sponsors: { ...(initialContent.sponsors || {}), ...(formData.sponsors || {}), opportunity_heading: e.target.value }
+                        })
+                      }
+                      className="w-full px-3 py-1.5 border border-slate-300 font-bold"
+                    />
+                  </div>
+                  <div>
+                    <label className="block text-[10px] font-bold uppercase text-slate-600 mb-1">
+                      Slider Section Heading
+                    </label>
+                    <input
+                      type="text"
+                      value={formData.sponsors?.slider_heading ?? initialContent.sponsors.slider_heading}
+                      onChange={(e) =>
+                        setFormData({
+                          ...formData,
+                          sponsors: { ...(initialContent.sponsors || {}), ...(formData.sponsors || {}), slider_heading: e.target.value }
+                        })
+                      }
+                      className="w-full px-3 py-1.5 border border-slate-300 font-bold"
+                    />
+                  </div>
+                </div>
+
+                <div>
+                  <label className="block text-[10px] font-bold uppercase text-slate-600 mb-1">
+                    Opportunity Intro Paragraphs (separate paragraphs with a blank line)
+                  </label>
+                  <textarea
+                    rows={4}
+                    value={formData.sponsors?.opportunity_intro ?? initialContent.sponsors.opportunity_intro}
+                    onChange={(e) =>
+                      setFormData({
+                        ...formData,
+                        sponsors: { ...(initialContent.sponsors || {}), ...(formData.sponsors || {}), opportunity_intro: e.target.value }
+                      })
+                    }
+                    className="w-full px-3 py-2 border border-slate-300 resize-none"
+                  />
+                </div>
+
+                <div>
+                  <label className="block text-[10px] font-bold uppercase text-slate-600 mb-1">
+                    Visibility Bullet Points (One per line)
+                  </label>
+                  <textarea
+                    rows={3}
+                    value={(formData.sponsors?.benefits ?? initialContent.sponsors.benefits ?? []).join('\n')}
+                    onChange={(e) =>
+                      setFormData({
+                        ...formData,
+                        sponsors: {
+                          ...(initialContent.sponsors || {}),
+                          ...(formData.sponsors || {}),
+                          benefits: e.target.value.split('\n').filter(Boolean)
+                        }
+                      })
+                    }
+                    className="w-full px-3 py-2 border border-slate-300 resize-none"
+                  />
+                </div>
+
+                <div>
+                  <label className="block text-[10px] font-bold uppercase text-slate-600 mb-1">
+                    Closing Call-to-Action Paragraph
+                  </label>
+                  <textarea
+                    rows={2}
+                    value={formData.sponsors?.opportunity_closing ?? initialContent.sponsors.opportunity_closing}
+                    onChange={(e) =>
+                      setFormData({
+                        ...formData,
+                        sponsors: { ...(initialContent.sponsors || {}), ...(formData.sponsors || {}), opportunity_closing: e.target.value }
+                      })
+                    }
+                    className="w-full px-3 py-2 border border-slate-300 resize-none"
+                  />
+                </div>
+
+                <div className="p-4 bg-white border border-slate-300 space-y-3">
+                  <ImageUploadInput
+                    label="Right-Side Feature Image"
+                    value={formData.sponsors?.featured_image ?? initialContent.sponsors.featured_image}
+                    onChange={(newUrl) =>
+                      setFormData({
+                        ...formData,
+                        sponsors: { ...(initialContent.sponsors || {}), ...(formData.sponsors || {}), featured_image: newUrl }
+                      })
+                    }
+                    placeholder="https://... or upload image"
+                  />
+                  <div>
+                    <label className="block text-[10px] font-bold uppercase text-slate-500 mb-0.5">
+                      Feature Image Caption (Optional)
+                    </label>
+                    <input
+                      type="text"
+                      value={formData.sponsors?.featured_caption ?? initialContent.sponsors.featured_caption ?? ''}
+                      onChange={(e) =>
+                        setFormData({
+                          ...formData,
+                          sponsors: { ...(initialContent.sponsors || {}), ...(formData.sponsors || {}), featured_caption: e.target.value }
+                        })
+                      }
+                      className="w-full px-2.5 py-1.5 border border-slate-300"
+                    />
+                  </div>
+                </div>
               </div>
 
-              <div className="space-y-3">
-                {(formData.sponsor_logos || []).map((sp, idx) => (
-                  <div key={sp.id || idx} className="bg-white p-4 border border-slate-300 flex items-center justify-between gap-4">
-                    <div className="h-12 w-20 bg-slate-100 border border-slate-200 flex items-center justify-center p-1 shrink-0">
-                      <img src={sp.logo} alt={sp.name} className="max-h-full max-w-full object-contain" onError={(e) => { e.target.src = '/logo.png'; }} />
-                    </div>
-
-                    <div className="flex-1 grid grid-cols-1 sm:grid-cols-3 gap-3">
-                      <div>
-                        <label className="block text-[10px] font-bold uppercase text-slate-500 mb-0.5">Name</label>
-                        <input
-                          type="text"
-                          value={sp.name}
-                          onChange={(e) => {
-                            const updated = [...formData.sponsor_logos];
-                            updated[idx].name = e.target.value;
-                            setFormData({ ...formData, sponsor_logos: updated });
-                          }}
-                          className="w-full px-2 py-1 border border-slate-300"
-                        />
-                      </div>
-                      <div>
-                        <label className="block text-[10px] font-bold uppercase text-slate-500 mb-0.5">Tier / Role</label>
-                        <input
-                          type="text"
-                          value={sp.tier}
-                          onChange={(e) => {
-                            const updated = [...formData.sponsor_logos];
-                            updated[idx].tier = e.target.value;
-                            setFormData({ ...formData, sponsor_logos: updated });
-                          }}
-                          className="w-full px-2 py-1 border border-slate-300"
-                        />
-                      </div>
-                      <div className="sm:col-span-1">
-                        <ImageUploadInput
-                          label="Logo Image URL"
-                          value={sp.logo}
-                          onChange={(newUrl) => {
-                            const updated = [...formData.sponsor_logos];
-                            updated[idx].logo = newUrl;
-                            setFormData({ ...formData, sponsor_logos: updated });
-                          }}
-                          placeholder="https://... or upload logo"
-                        />
-                      </div>
-                    </div>
-
-                    <button
-                      onClick={() => deleteSponsorLogo(idx)}
-                      className="text-red-500 hover:text-red-700 p-1 cursor-pointer shrink-0"
-                      title="Delete Sponsor"
-                    >
-                      <Trash2 className="w-4 h-4" />
-                    </button>
+              {/* Partner Logos Slider Items */}
+              <div className="space-y-4 pt-2">
+                <div className="flex items-center justify-between">
+                  <div>
+                    <h3 className="text-sm font-bold uppercase tracking-wider text-brand-navy">
+                      Sponsor & Collaborator Logo Slider
+                    </h3>
+                    <p className="text-xs text-slate-600 font-medium">
+                      Shared continuous marquee displayed on both Home & Sponsors pages:
+                    </p>
                   </div>
-                ))}
+                  <button
+                    type="button"
+                    onClick={addSponsorLogo}
+                    className="inline-flex items-center gap-1.5 px-3 py-1.5 bg-brand-green text-white font-bold uppercase tracking-wider text-[11px] hover:bg-emerald-700 cursor-pointer shrink-0"
+                  >
+                    <Plus className="w-3.5 h-3.5" />
+                    <span>Add Sponsor Logo</span>
+                  </button>
+                </div>
+
+                <div className="space-y-3">
+                  {(formData.sponsor_logos || []).map((sp, idx) => (
+                    <div key={sp.id || idx} className="bg-white p-4 border border-slate-300 flex items-center justify-between gap-4">
+                      <div className="h-12 w-20 bg-slate-100 border border-slate-200 flex items-center justify-center p-1 shrink-0">
+                        <img src={sp.logo} alt={sp.name} className="max-h-full max-w-full object-contain" onError={(e) => { e.target.src = '/logo.png'; }} />
+                      </div>
+
+                      <div className="flex-1 grid grid-cols-1 sm:grid-cols-3 gap-3">
+                        <div>
+                          <label className="block text-[10px] font-bold uppercase text-slate-500 mb-0.5">Name</label>
+                          <input
+                            type="text"
+                            value={sp.name}
+                            onChange={(e) => {
+                              const updated = [...formData.sponsor_logos];
+                              updated[idx].name = e.target.value;
+                              setFormData({ ...formData, sponsor_logos: updated });
+                            }}
+                            className="w-full px-2 py-1 border border-slate-300"
+                          />
+                        </div>
+                        <div>
+                          <label className="block text-[10px] font-bold uppercase text-slate-500 mb-0.5">Tier / Role</label>
+                          <input
+                            type="text"
+                            value={sp.tier}
+                            onChange={(e) => {
+                              const updated = [...formData.sponsor_logos];
+                              updated[idx].tier = e.target.value;
+                              setFormData({ ...formData, sponsor_logos: updated });
+                            }}
+                            className="w-full px-2 py-1 border border-slate-300"
+                          />
+                        </div>
+                        <div className="sm:col-span-1">
+                          <ImageUploadInput
+                            label="Logo Image URL"
+                            value={sp.logo}
+                            onChange={(newUrl) => {
+                              const updated = [...formData.sponsor_logos];
+                              updated[idx].logo = newUrl;
+                              setFormData({ ...formData, sponsor_logos: updated });
+                            }}
+                            placeholder="https://... or upload logo"
+                          />
+                        </div>
+                      </div>
+
+                      <button
+                        type="button"
+                        onClick={() => deleteSponsorLogo(idx)}
+                        className="text-red-500 hover:text-red-700 p-1 cursor-pointer shrink-0"
+                        title="Delete Sponsor"
+                      >
+                        <Trash2 className="w-4 h-4" />
+                      </button>
+                    </div>
+                  ))}
+                </div>
               </div>
             </div>
           )}

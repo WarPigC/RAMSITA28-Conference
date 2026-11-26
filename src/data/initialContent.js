@@ -676,58 +676,19 @@ export const initialContent = {
     "images": []
   },
   "sponsors": {
-    "pitch": "Showcase your organization's leadership in sustainability, intelligent technologies, and engineering innovation to an audience of 1,500+ researchers, academic heads, and industry innovators.",
-    "stats": [
-      {
-        "label": "Expected Delegates",
-        "value": "1500–2000"
-      },
-      {
-        "label": "Research Papers Presented",
-        "value": "250+"
-      },
-      {
-        "label": "Participating Countries",
-        "value": "15+"
-      },
-      {
-        "label": "Academic & R&D Partners",
-        "value": "50+"
-      }
+    "title": "Sponsors and Partners",
+    "pitch": "We cordially invite organizations to partner with us as sponsors for the 3rd International Conference on Recent Advancement and Modernization in Sustainable Intelligent Technologies & Applications (RAMSITA 2028).",
+    "opportunity_heading": "Sponsorship Opportunities",
+    "opportunity_intro": "Sponsoring offers a unique opportunity to showcase your organization's commitment to innovation and sustainability to a global audience of researchers, academicians, industry experts, and students. As a sponsor, you will benefit from extensive brand exposure, networking opportunities, and recognition as a leader in your field.\n\nAs a valued sponsor, your brand will gain prominent visibility through:",
+    "benefits": [
+      "Projected Footfall: Over 1,500–2,000 delegates and scholars",
+      "Branding opportunities in the official Conference Poster, Banners, Brochure, and Book of Abstracts",
+      "Networking opportunities with National / International guests and Eminent Keynote Speakers"
     ],
-    "title": "Partner with RAMSITA 2028",
-    "packages": [
-      {
-        "name": "Platinum Sponsor",
-        "perks": [
-          "Prominent logo on main conference stage backdrop",
-          "Full page color advertisement in Springer Book of Abstracts",
-          "5 Complimentary full delegate passes",
-          "Dedicated promotional booth at venue",
-          "VIP pass to international networking dinner"
-        ],
-        "amount": "₹ 1,00,000"
-      },
-      {
-        "name": "Gold Sponsor",
-        "perks": [
-          "Logo on conference banners and digital brochure",
-          "Half page advertisement in Book of Abstracts",
-          "3 Complimentary delegate passes",
-          "Display stall in exhibition corridor"
-        ],
-        "amount": "₹ 50,000"
-      },
-      {
-        "name": "Silver Sponsor",
-        "perks": [
-          "Logo on official conference website and posters",
-          "Quarter page acknowledgment in Book of Abstracts",
-          "2 Complimentary delegate passes"
-        ],
-        "amount": "₹ 25,000"
-      }
-    ]
+    "opportunity_closing": "Partner with us to connect with a truly international audience and position your organization at the forefront of innovation. Join us in shaping the future of sustainable intelligent technologies and applications. Contact us to explore sponsorship packages tailored to suit your organization's objectives.",
+    "featured_image": "https://images.unsplash.com/photo-1540575467063-178a50c2df87?w=800&auto=format&fit=crop&q=80",
+    "featured_caption": "Global Academia & Industry Collaboration — RAMSITA 2028",
+    "slider_heading": "Sponsors"
   },
   "gallery": [
     {
