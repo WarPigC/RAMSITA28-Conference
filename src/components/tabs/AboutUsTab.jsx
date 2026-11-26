@@ -1,181 +1,168 @@
 import React from 'react';
-import { Award, Building, Compass, Sparkles, MapPin, CheckCircle2, ShieldCheck, Cpu, Users, ArrowUpRight } from 'lucide-react';
+import { Award, BookOpen, Layers } from 'lucide-react';
+import { initialContent } from '../../data/initialContent.js';
 
 export default function AboutUsTab({ content }) {
   const { about = {} } = content;
-  const spotlights = about.department_spotlights || [];
+  const aboutDefaults = initialContent.about || {};
+  const aboutData = { ...aboutDefaults, ...(about || {}) };
+
+  const rankings = Array.isArray(aboutData.rankings) ? aboutData.rankings : [];
+  const extraSections = Array.isArray(aboutData.extra_sections) ? aboutData.extra_sections : [];
+  const extraImages = Array.isArray(aboutData.images) ? aboutData.images : [];
 
   return (
     <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10 space-y-12 bg-white">
-      
-      {/* Header Banner */}
+
+      {/* 1. Header Banner */}
       <div className="bg-[#0A2540] text-white p-8 sm:p-10 border-b-4 border-brand-green shadow-xs">
         <div className="max-w-3xl space-y-2">
-          <span className="text-xs font-bold uppercase tracking-wider text-emerald-400 block">
-            Institutional Legacy
-          </span>
           <h1 className="text-2xl sm:text-4xl font-black font-heading tracking-tight">
-            About Acropolis Institute (AITR)
+            {aboutData.heading || 'About Acropolis Institute (AITR)'}
           </h1>
-          <p className="text-xs sm:text-sm text-slate-300 leading-relaxed">
-            Acropolis Institute of Technology and Research, Indore — A premier institution fostering technical excellence, scientific research, and global academic partnerships since 2005.
-          </p>
+          {aboutData.subtitle && (
+            <p className="text-xs sm:text-sm text-slate-300 leading-relaxed">
+              {aboutData.subtitle}
+            </p>
+          )}
         </div>
       </div>
 
-      {/* Overview & Accolades Grid */}
+      {/* 2. Overview, Credentials & Main Campus Photo Grid */}
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
-        
+
         {/* Left: Overview & Rankings */}
         <div className="lg:col-span-7 space-y-6">
           <div className="space-y-3">
             <h2 className="text-xl sm:text-2xl font-bold font-heading text-brand-navy">
-              A Hub of Sustainable Innovation & Engineering Education
+              {aboutData.overview_heading || 'A Hub of Sustainable Innovation & Engineering Education'}
             </h2>
             <p className="text-xs sm:text-sm text-slate-700 leading-relaxed text-justify">
-              {about.overview || 
-                'Acropolis Institute of Technology and Research (AITR), situated in Indore, Madhya Pradesh, commenced its journey of excellence in 2005. Spread across 5 Lakh square feet of lush green eco-friendly campus with globally acknowledged modern infrastructure, the institute is dedicated to high-standard education and interdisciplinary scientific research.'}
+              {aboutData.overview}
             </p>
           </div>
 
-          {/* Accolades (Sharp, non-curved boxes per user request) */}
-          <div className="space-y-3">
-            <h3 className="text-xs font-bold uppercase tracking-wider text-slate-500">
-              Institutional Accolades & Credentials
-            </h3>
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-              {(about.rankings || []).map((r, idx) => (
-                <div key={idx} className="p-4 bg-slate-50 border border-slate-300 space-y-1">
-                  <div className="flex items-center gap-2">
-                    <Award className="w-4 h-4 text-brand-green shrink-0" />
-                    <h4 className="text-xs font-bold text-brand-navy">{r.title}</h4>
+          {/* Accolades (Sharp boxes) */}
+          {rankings.length > 0 && (
+            <div className="space-y-3">
+              <h3 className="text-xs font-bold uppercase tracking-wider text-slate-500">
+                Institutional Accolades & Credentials
+              </h3>
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                {rankings.map((r, idx) => (
+                  <div key={idx} className="p-4 bg-slate-50 border border-slate-300 space-y-1">
+                    <div className="flex items-center gap-2">
+                      <Award className="w-4 h-4 text-brand-green shrink-0" />
+                      <h4 className="text-xs font-bold text-brand-navy">{r.title}</h4>
+                    </div>
+                    <p className="text-[11px] text-slate-600 leading-relaxed">{r.desc}</p>
                   </div>
-                  <p className="text-[11px] text-slate-600 leading-relaxed">{r.desc}</p>
-                </div>
-              ))}
+                ))}
+              </div>
             </div>
-          </div>
+          )}
         </div>
 
-        {/* Right: Campus Image Frame (Sharp non-curved frame) */}
+        {/* Right: Featured Campus Image Frame */}
         <div className="lg:col-span-5 space-y-3">
-          <div className="border border-slate-300 overflow-hidden relative shadow-md">
-            <img 
-              src="https://images.unsplash.com/photo-1562774053-701939374585?w=800&auto=format&fit=crop&q=80" 
-              alt="Acropolis Institute Campus" 
-              className="w-full h-72 sm:h-80 object-cover"
-            />
-            <div className="absolute bottom-0 inset-x-0 bg-gradient-to-t from-black/80 via-black/40 to-transparent p-4 text-white">
-              <span className="text-[10px] font-bold uppercase tracking-wider text-emerald-400 block">5 Lakh Sq. Ft. Green Campus</span>
-              <h4 className="text-sm font-bold">Bypass Road, Manglia Square, Indore</h4>
+          {aboutData.campus_image && (
+            <div className="border border-slate-300 overflow-hidden relative shadow-md bg-slate-100">
+              <img
+                src={aboutData.campus_image}
+                alt={aboutData.campus_caption || 'Acropolis Institute Campus'}
+                className="w-full h-72 sm:h-80 object-cover"
+              />
+              {(aboutData.campus_badge || aboutData.campus_caption) && (
+                <div className="absolute bottom-0 inset-x-0 bg-gradient-to-t from-black/80 via-black/40 to-transparent p-4 text-white">
+                  {aboutData.campus_badge && (
+                    <span className="text-[10px] font-bold uppercase tracking-wider text-emerald-400 block">
+                      {aboutData.campus_badge}
+                    </span>
+                  )}
+                  {aboutData.campus_caption && (
+                    <h4 className="text-sm font-bold">{aboutData.campus_caption}</h4>
+                  )}
+                </div>
+              )}
             </div>
-          </div>
-          <div className="p-3 bg-slate-50 border border-slate-200 text-[11px] text-slate-600 text-center">
-            Recognized by AICTE New Delhi • Affiliated to RGPV Bhopal • NAAC & NBA Accredited
-          </div>
+          )}
+          {aboutData.campus_footer && (
+            <div className="p-3 bg-slate-50 border border-slate-200 text-[11px] text-slate-600 text-center">
+              {aboutData.campus_footer}
+            </div>
+          )}
         </div>
 
       </div>
 
-      {/* DEPARTMENT SPOTLIGHT (Revamped UI Element replacing plain organizers text) */}
-      <div className="space-y-6 pt-4">
-        <div className="border-b-2 border-slate-200 pb-3 flex flex-col sm:flex-row sm:items-end justify-between gap-2">
-          <div>
-            <span className="text-xs font-bold uppercase tracking-wider text-brand-green">
-              Organizing Academic Units
-            </span>
-            <h2 className="text-2xl sm:text-3xl font-extrabold font-heading text-brand-navy">
-              Departmental Spotlight Showcase
-            </h2>
-          </div>
-          <span className="text-xs text-slate-500 font-medium">
-            Core host departments driving RAMSITA 2028
-          </span>
-        </div>
-
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
-          {spotlights.map((dept) => (
-            <div 
-              key={dept.id}
-              className="bg-white border border-slate-300 flex flex-col justify-between shadow-xs hover:border-brand-navy transition-all"
-            >
-              {dept.image && (
-                <div className="h-48 bg-slate-100 overflow-hidden relative border-b border-slate-200">
-                  <img 
-                    src={dept.image} 
-                    alt={dept.name} 
-                    className="w-full h-full object-cover"
-                  />
-                  <div className="absolute top-3 left-3 bg-[#0A2540] text-white text-[10px] font-bold uppercase tracking-wider px-2.5 py-0.5">
-                    Host Department
-                  </div>
+      {/* 3. Additional Variable Text Content Sections */}
+      {extraSections.length > 0 && (
+        <section className="grid grid-cols-1 lg:grid-cols-2 gap-8 items-stretch">
+          {extraSections.map((sec, idx) => {
+            const isGreen = sec.accent === 'green' || (!sec.accent && idx % 2 === 1);
+            return (
+              <div
+                key={sec.id || idx}
+                className={`border-l-4 ${
+                  isGreen ? 'border-[#77B232]' : 'border-[#0C5B94]'
+                } pl-6 sm:pl-8 py-2 space-y-3`}
+              >
+                <div className="flex items-center gap-2 text-brand-navy">
+                  {isGreen ? (
+                    <Layers className="w-5 h-5 text-[#77B232] shrink-0" />
+                  ) : (
+                    <BookOpen className="w-5 h-5 text-[#0C5B94] shrink-0" />
+                  )}
+                  <h2 className="text-xl sm:text-2xl font-bold font-heading uppercase tracking-wide">
+                    {sec.heading}
+                  </h2>
                 </div>
-              )}
-
-              <div className="p-6 space-y-3">
-                <div>
-                  <h3 className="text-lg font-bold text-brand-navy">
-                    {dept.name}
-                  </h3>
-                  <span className="text-xs font-bold text-brand-green block mt-0.5">
-                    {dept.head}
-                  </span>
-                </div>
-
-                <p className="text-xs text-slate-600 leading-relaxed text-justify">
-                  {dept.description}
+                <p className="text-slate-700 text-sm leading-relaxed text-justify">
+                  {sec.body}
                 </p>
+              </div>
+            );
+          })}
+        </section>
+      )}
 
-                {dept.highlights && (
-                  <div className="pt-2 border-t border-slate-100 space-y-1.5">
-                    <span className="text-[10px] font-bold uppercase tracking-wider text-slate-400 block">
-                      Key Highlights:
+      {/* 4. Additional Institutional / Campus Images Grid */}
+      {extraImages.length > 0 && (
+        <section className="space-y-4">
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
+            {extraImages.map((img, idx) => (
+              <div
+                key={img.id || idx}
+                className="border border-slate-300 bg-white overflow-hidden shadow-xs group flex flex-col"
+              >
+                <div className="h-56 bg-slate-100 overflow-hidden relative">
+                  <img
+                    src={img.url}
+                    alt={img.caption || img.title || `Campus Highlight ${idx + 1}`}
+                    loading="lazy"
+                    className="w-full h-full object-cover transition-transform duration-300 group-hover:scale-105"
+                  />
+                  {img.badge && (
+                    <span className="absolute top-3 left-3 bg-[#0A2540] text-white text-[10px] font-bold uppercase tracking-wider px-2.5 py-0.5">
+                      {img.badge}
                     </span>
-                    <ul className="space-y-1 text-xs text-slate-700">
-                      {dept.highlights.map((hl, hIdx) => (
-                        <li key={hIdx} className="flex items-center gap-1.5">
-                          <CheckCircle2 className="w-3.5 h-3.5 text-brand-green shrink-0" />
-                          <span>{hl}</span>
-                        </li>
-                      ))}
-                    </ul>
+                  )}
+                </div>
+                {(img.title || img.caption) && (
+                  <div className="p-4 border-t border-slate-200 space-y-1">
+                    {img.title && (
+                      <h3 className="text-sm font-bold text-brand-navy">{img.title}</h3>
+                    )}
+                    {img.caption && (
+                      <p className="text-xs text-slate-600 leading-relaxed">{img.caption}</p>
+                    )}
                   </div>
                 )}
               </div>
-            </div>
-          ))}
-        </div>
-      </div>
-
-      {/* Indore Travel & Culture */}
-      <div className="bg-slate-50 border border-slate-300 p-6 sm:p-8 space-y-4">
-        <div className="flex items-center gap-2 text-brand-navy">
-          <MapPin className="w-5 h-5 text-[#FF6600]" />
-          <h3 className="text-xl font-bold font-heading">
-            {about?.city?.title || "Welcome to Indore — India's Cleanest City"}
-          </h3>
-        </div>
-
-        <p className="text-xs sm:text-sm text-slate-700 leading-relaxed text-justify">
-          {about?.city?.desc || 
-            "Awarded India's cleanest city for 7 consecutive years under Swachh Survekshan, Indore is the cultural and commercial capital of Central India. Famous for its culinary hubs like Sarafa Bazaar and Chappan Dukan, as well as historic Rajwada Palace and Devi Ahilyabai Holkar Airport, Indore warmly welcomes international scholars."}
-        </p>
-
-        <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 pt-2 text-xs font-semibold">
-          <div className="p-3 bg-white border border-slate-200 flex items-center gap-2">
-            <CheckCircle2 className="w-4 h-4 text-brand-green shrink-0" />
-            <span>#1 Cleanest City (7 Consecutive Years)</span>
+            ))}
           </div>
-          <div className="p-3 bg-white border border-slate-200 flex items-center gap-2">
-            <CheckCircle2 className="w-4 h-4 text-brand-green shrink-0" />
-            <span>Devi Ahilyabai Holkar Airport (IDR)</span>
-          </div>
-          <div className="p-3 bg-white border border-slate-200 flex items-center gap-2">
-            <CheckCircle2 className="w-4 h-4 text-brand-green shrink-0" />
-            <span>Historic Sarafa & Chappan Dukan Hub</span>
-          </div>
-        </div>
-      </div>
+        </section>
+      )}
 
     </div>
   );

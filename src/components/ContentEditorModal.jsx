@@ -108,6 +108,7 @@ const PAGE_TO_EDITOR_TAB = {
   cfp: 'cfp',
   dates: 'dates',
   committees: 'committees',
+  about: 'about',
   sponsors: 'sponsors',
   registration: 'registration',
   gallery: 'gallery',
@@ -450,6 +451,76 @@ export default function ContentEditorModal({ isOpen, onClose, content, onSave, c
     updateReg({ fees: updated });
   };
 
+  const aboutDefaults = initialContent.about || {};
+  const aboutData = { ...aboutDefaults, ...(formData.about || {}) };
+
+  const updateAbout = (patch) => {
+    setFormData({
+      ...formData,
+      about: { ...aboutData, ...patch }
+    });
+  };
+
+  const addAboutRanking = () => {
+    const existing = aboutData.rankings || [];
+    updateAbout({
+      rankings: [
+        ...existing,
+        { title: 'New Accolade', desc: 'Details about accreditation or recognition.' }
+      ]
+    });
+  };
+
+  const deleteAboutRanking = (idx) => {
+    const updated = [...(aboutData.rankings || [])];
+    updated.splice(idx, 1);
+    updateAbout({ rankings: updated });
+  };
+
+  const addAboutSection = () => {
+    const existing = aboutData.extra_sections || [];
+    const nextAccent = existing.length % 2 === 0 ? 'blue' : 'green';
+    updateAbout({
+      extra_sections: [
+        ...existing,
+        {
+          id: `about-sec-${Date.now()}`,
+          heading: 'New Information Block',
+          accent: nextAccent,
+          body: 'Add institution history, labs, facilities, or organizer details here.'
+        }
+      ]
+    });
+  };
+
+  const deleteAboutSection = (idx) => {
+    const updated = [...(aboutData.extra_sections || [])];
+    updated.splice(idx, 1);
+    updateAbout({ extra_sections: updated });
+  };
+
+  const addAboutImage = () => {
+    const existing = aboutData.images || [];
+    updateAbout({
+      images: [
+        ...existing,
+        {
+          id: `about-img-${Date.now()}`,
+          title: 'Campus Highlight',
+          badge: 'AITR Campus',
+          url: '',
+          caption: 'Description of the campus building, lab, or event space.'
+        }
+      ]
+    });
+  };
+
+  const deleteAboutImage = (idx) => {
+    const updated = [...(aboutData.images || [])];
+    updated.splice(idx, 1);
+    updateAbout({ images: updated });
+  };
+
   const tabs = [
     { id: 'hero_intro', label: 'Hero, Intro & Scope' },
     { id: 'speakers', label: 'Keynote Speakers' },
@@ -461,6 +532,7 @@ export default function ContentEditorModal({ isOpen, onClose, content, onSave, c
     { id: 'dates', label: 'Important Dates' },
     { id: 'committees', label: 'Committees' },
     { id: 'registration', label: 'Registration & Fees' },
+    { id: 'about', label: 'About Us' },
     { id: 'gallery', label: 'Gallery Photos' },
   ];
 
@@ -2215,6 +2287,338 @@ export default function ContentEditorModal({ isOpen, onClose, content, onSave, c
                         className="w-full px-2.5 py-1.5 border border-slate-300 font-mono text-[11px]"
                       />
                     </div>
+                  </div>
+                )}
+              </div>
+
+            </div>
+          )}
+
+          {/* 8B. About Us */}
+          {activeTab === 'about' && (
+            <div className="space-y-8">
+
+              {/* Header Banner */}
+              <div className="space-y-3">
+                <h3 className="text-sm font-bold uppercase tracking-wider text-brand-navy">
+                  Header Banner
+                </h3>
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                  <div>
+                    <label className="block text-[10px] font-bold uppercase text-slate-600 mb-1">
+                      Page Title
+                    </label>
+                    <input
+                      type="text"
+                      value={aboutData.heading ?? ''}
+                      onChange={(e) => updateAbout({ heading: e.target.value })}
+                      className="w-full px-3 py-1.5 border border-slate-300 font-bold"
+                    />
+                  </div>
+                  <div>
+                    <label className="block text-[10px] font-bold uppercase text-slate-600 mb-1">
+                      Header Subtitle
+                    </label>
+                    <textarea
+                      rows={2}
+                      value={aboutData.subtitle ?? ''}
+                      onChange={(e) => updateAbout({ subtitle: e.target.value })}
+                      className="w-full px-3 py-1.5 border border-slate-300 resize-none"
+                    />
+                  </div>
+                </div>
+              </div>
+
+              {/* Overview & Main Campus Image */}
+              <div className="space-y-3 pt-2">
+                <h3 className="text-sm font-bold uppercase tracking-wider text-brand-navy">
+                  Institutional Overview & Featured Campus Photo
+                </h3>
+                <div>
+                  <label className="block text-[10px] font-bold uppercase text-slate-600 mb-1">
+                    Overview Heading
+                  </label>
+                  <input
+                    type="text"
+                    value={aboutData.overview_heading ?? ''}
+                    onChange={(e) => updateAbout({ overview_heading: e.target.value })}
+                    className="w-full px-3 py-1.5 border border-slate-300 font-bold"
+                  />
+                </div>
+                <div>
+                  <label className="block text-[10px] font-bold uppercase text-slate-600 mb-1">
+                    Overview Paragraph
+                  </label>
+                  <textarea
+                    rows={4}
+                    value={aboutData.overview ?? ''}
+                    onChange={(e) => updateAbout({ overview: e.target.value })}
+                    className="w-full px-3 py-2 border border-slate-300 resize-none"
+                  />
+                </div>
+
+                <div className="p-4 bg-white border border-slate-300 space-y-3">
+                  <ImageUploadInput
+                    label="Featured Campus Image"
+                    value={aboutData.campus_image ?? ''}
+                    onChange={(newUrl) => updateAbout({ campus_image: newUrl })}
+                    placeholder="https://... or upload campus photo"
+                  />
+                  <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                    <div>
+                      <label className="block text-[10px] font-bold uppercase text-slate-500 mb-0.5">Image Overlay Badge</label>
+                      <input
+                        type="text"
+                        value={aboutData.campus_badge ?? ''}
+                        onChange={(e) => updateAbout({ campus_badge: e.target.value })}
+                        className="w-full px-2.5 py-1.5 border border-slate-300"
+                      />
+                    </div>
+                    <div>
+                      <label className="block text-[10px] font-bold uppercase text-slate-500 mb-0.5">Image Caption</label>
+                      <input
+                        type="text"
+                        value={aboutData.campus_caption ?? ''}
+                        onChange={(e) => updateAbout({ campus_caption: e.target.value })}
+                        className="w-full px-2.5 py-1.5 border border-slate-300"
+                      />
+                    </div>
+                    <div>
+                      <label className="block text-[10px] font-bold uppercase text-slate-500 mb-0.5">Accreditation Footer Line</label>
+                      <input
+                        type="text"
+                        value={aboutData.campus_footer ?? ''}
+                        onChange={(e) => updateAbout({ campus_footer: e.target.value })}
+                        className="w-full px-2.5 py-1.5 border border-slate-300"
+                      />
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              {/* Accolades & Credentials */}
+              <div className="space-y-3 pt-2">
+                <div className="flex items-center justify-between gap-2">
+                  <h3 className="text-sm font-bold uppercase tracking-wider text-brand-navy">
+                    Institutional Accolades & Credentials
+                  </h3>
+                  <button
+                    type="button"
+                    onClick={addAboutRanking}
+                    className="inline-flex items-center gap-1.5 px-3 py-1.5 bg-brand-green text-white font-bold uppercase tracking-wider text-[11px] hover:bg-emerald-700 cursor-pointer"
+                  >
+                    <Plus className="w-3.5 h-3.5" />
+                    <span>Add Accolade</span>
+                  </button>
+                </div>
+
+                <div className="space-y-2.5">
+                  {(aboutData.rankings || []).map((r, idx) => (
+                    <div key={idx} className="grid grid-cols-1 sm:grid-cols-12 gap-2.5 p-3 bg-white border border-slate-300 items-center">
+                      <input
+                        type="text"
+                        placeholder="Title"
+                        value={r.title || ''}
+                        onChange={(e) => {
+                          const updated = [...(aboutData.rankings || [])];
+                          updated[idx] = { ...updated[idx], title: e.target.value };
+                          updateAbout({ rankings: updated });
+                        }}
+                        className="sm:col-span-4 px-2.5 py-1.5 text-xs font-bold border border-slate-300"
+                      />
+                      <input
+                        type="text"
+                        placeholder="Description"
+                        value={r.desc || ''}
+                        onChange={(e) => {
+                          const updated = [...(aboutData.rankings || [])];
+                          updated[idx] = { ...updated[idx], desc: e.target.value };
+                          updateAbout({ rankings: updated });
+                        }}
+                        className="sm:col-span-7 px-2.5 py-1.5 text-xs border border-slate-300"
+                      />
+                      <button
+                        type="button"
+                        onClick={() => deleteAboutRanking(idx)}
+                        className="sm:col-span-1 text-red-500 hover:text-red-700 p-1 cursor-pointer justify-self-end sm:justify-self-center"
+                        title="Delete Accolade"
+                      >
+                        <Trash2 className="w-4 h-4" />
+                      </button>
+                    </div>
+                  ))}
+                </div>
+              </div>
+
+              {/* Additional Text Content Sections */}
+              <div className="space-y-3 pt-2">
+                <div className="flex items-center justify-between gap-2">
+                  <h3 className="text-sm font-bold uppercase tracking-wider text-brand-navy">
+                    Additional Text Content Sections
+                  </h3>
+                  <button
+                    type="button"
+                    onClick={addAboutSection}
+                    className="inline-flex items-center gap-1.5 px-3 py-1.5 bg-brand-green text-white font-bold uppercase tracking-wider text-[11px] hover:bg-emerald-700 cursor-pointer"
+                  >
+                    <Plus className="w-3.5 h-3.5" />
+                    <span>Add Text Section</span>
+                  </button>
+                </div>
+
+                <div className="space-y-3">
+                  {(aboutData.extra_sections || []).map((sec, idx) => (
+                    <div key={sec.id || idx} className="bg-white p-4 border border-slate-300 space-y-3">
+                      <div className="flex items-center justify-between gap-2">
+                        <span className="font-bold text-brand-navy">Text Section #{idx + 1}</span>
+                        <button
+                          type="button"
+                          onClick={() => deleteAboutSection(idx)}
+                          className="text-red-500 hover:text-red-700 p-1 cursor-pointer"
+                          title="Delete Text Section"
+                        >
+                          <Trash2 className="w-4 h-4" />
+                        </button>
+                      </div>
+                      <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                        <div className="sm:col-span-2">
+                          <label className="block text-[10px] font-bold uppercase text-slate-500 mb-0.5">Section Heading</label>
+                          <input
+                            type="text"
+                            value={sec.heading}
+                            onChange={(e) => {
+                              const updated = [...(aboutData.extra_sections || [])];
+                              updated[idx] = { ...updated[idx], heading: e.target.value };
+                              updateAbout({ extra_sections: updated });
+                            }}
+                            className="w-full px-2.5 py-1.5 border border-slate-300 font-bold"
+                          />
+                        </div>
+                        <div>
+                          <label className="block text-[10px] font-bold uppercase text-slate-500 mb-0.5">Accent Border</label>
+                          <select
+                            value={sec.accent || 'blue'}
+                            onChange={(e) => {
+                              const updated = [...(aboutData.extra_sections || [])];
+                              updated[idx] = { ...updated[idx], accent: e.target.value };
+                              updateAbout({ extra_sections: updated });
+                            }}
+                            className="w-full px-2.5 py-1.5 border border-slate-300 bg-white font-semibold"
+                          >
+                            <option value="blue">Azure Blue</option>
+                            <option value="green">Leaf Green</option>
+                          </select>
+                        </div>
+                      </div>
+                      <div>
+                        <label className="block text-[10px] font-bold uppercase text-slate-500 mb-0.5">Content Text</label>
+                        <textarea
+                          rows={3}
+                          value={sec.body}
+                          onChange={(e) => {
+                            const updated = [...(aboutData.extra_sections || [])];
+                            updated[idx] = { ...updated[idx], body: e.target.value };
+                            updateAbout({ extra_sections: updated });
+                          }}
+                          className="w-full px-2.5 py-1.5 border border-slate-300 resize-none"
+                        />
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              </div>
+
+              {/* Additional Images */}
+              <div className="space-y-3 pt-2">
+                <div className="flex items-center justify-between gap-2">
+                  <h3 className="text-sm font-bold uppercase tracking-wider text-brand-navy">
+                    Additional Campus & Event Images
+                  </h3>
+                  <button
+                    type="button"
+                    onClick={addAboutImage}
+                    className="inline-flex items-center gap-1.5 px-3 py-1.5 bg-brand-green text-white font-bold uppercase tracking-wider text-[11px] hover:bg-emerald-700 cursor-pointer"
+                  >
+                    <Plus className="w-3.5 h-3.5" />
+                    <span>Add Image</span>
+                  </button>
+                </div>
+
+                {(aboutData.images || []).length === 0 ? (
+                  <p className="text-xs text-slate-500 italic p-3 bg-slate-50 border border-slate-200">
+                    No extra images added yet. Click &quot;Add Image&quot; above to upload or link campus photographs.
+                  </p>
+                ) : (
+                  <div className="space-y-3">
+                    {(aboutData.images || []).map((img, idx) => (
+                      <div key={img.id || idx} className="bg-white p-4 border border-slate-300 space-y-3">
+                        <div className="flex items-center justify-between gap-2">
+                          <span className="font-bold text-brand-navy">Image #{idx + 1}</span>
+                          <button
+                            type="button"
+                            onClick={() => deleteAboutImage(idx)}
+                            className="text-red-500 hover:text-red-700 p-1 cursor-pointer"
+                            title="Delete Image"
+                          >
+                            <Trash2 className="w-4 h-4" />
+                          </button>
+                        </div>
+
+                        <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                          <div>
+                            <label className="block text-[10px] font-bold uppercase text-slate-500 mb-0.5">Title</label>
+                            <input
+                              type="text"
+                              value={img.title || ''}
+                              onChange={(e) => {
+                                const updated = [...(aboutData.images || [])];
+                                updated[idx] = { ...updated[idx], title: e.target.value };
+                                updateAbout({ images: updated });
+                              }}
+                              className="w-full px-2.5 py-1.5 border border-slate-300 font-bold"
+                            />
+                          </div>
+                          <div>
+                            <label className="block text-[10px] font-bold uppercase text-slate-500 mb-0.5">Badge Tag (Optional)</label>
+                            <input
+                              type="text"
+                              value={img.badge || ''}
+                              onChange={(e) => {
+                                const updated = [...(aboutData.images || [])];
+                                updated[idx] = { ...updated[idx], badge: e.target.value };
+                                updateAbout({ images: updated });
+                              }}
+                              className="w-full px-2.5 py-1.5 border border-slate-300"
+                            />
+                          </div>
+                        </div>
+
+                        <ImageUploadInput
+                          label="Image URL / Upload"
+                          value={img.url || ''}
+                          onChange={(newUrl) => {
+                            const updated = [...(aboutData.images || [])];
+                            updated[idx] = { ...updated[idx], url: newUrl };
+                            updateAbout({ images: updated });
+                          }}
+                          placeholder="https://... or upload photo"
+                        />
+
+                        <div>
+                          <label className="block text-[10px] font-bold uppercase text-slate-500 mb-0.5">Caption (Optional)</label>
+                          <input
+                            type="text"
+                            value={img.caption || ''}
+                            onChange={(e) => {
+                              const updated = [...(aboutData.images || [])];
+                              updated[idx] = { ...updated[idx], caption: e.target.value };
+                              updateAbout({ images: updated });
+                            }}
+                            className="w-full px-2.5 py-1.5 border border-slate-300"
+                          />
+                        </div>
+                      </div>
+                    ))}
                   </div>
                 )}
               </div>

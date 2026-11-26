@@ -633,11 +633,14 @@ export const initialContent = {
     ]
   },
   "about": {
-    "city": {
-      "desc": "Awarded India's cleanest city for 7 consecutive years under Swachh Survekshan, Indore is the cultural and commercial capital of Central India. Famous for its culinary hubs like Sarafa Bazaar and Chappan Dukan, as well as historic Rajwada Palace and Devi Ahilyabai Holkar Airport, Indore warmly welcomes international scholars.",
-      "title": "Welcome to Indore — India's Cleanest City"
-    },
-    "overview": "Acropolis Institute of Technology and Research (AITR), situated in Indore, Madhya Pradesh, commenced its journey of excellence in 2005. Spread across 5 Lakh square feet of lush green eco-friendly campus with globally acknowledged modern infrastructure, the institute is dedicated to high-standard education and interdisciplinary scientific research.",
+    "heading": "About Acropolis Institute (AITR)",
+    "subtitle": "Acropolis Institute of Technology and Research, Indore — A premier institution fostering technical excellence, scientific research, and global academic partnerships since 2005.",
+    "overview_heading": "A Hub of Sustainable Innovation & Engineering Education",
+    "overview": "Acropolis Institute of Technology and Research (AITR), situated in Indore, Madhya Pradesh, commenced its journey of excellence in 2005. Spread across 5 Lakh square feet of lush green eco-friendly campus with globally acknowledged modern infrastructure, the institute offers exceptional programs in engineering, management, pharmacy, and computer applications.",
+    "campus_image": "https://images.unsplash.com/photo-1562774053-701939374585?w=800&auto=format&fit=crop&q=80",
+    "campus_badge": "5 Lakh Sq. Ft. Green Campus",
+    "campus_caption": "Bypass Road, Manglia Square, Indore",
+    "campus_footer": "Recognized by AICTE New Delhi • Affiliated to RGPV Bhopal • NAAC & NBA Accredited",
     "rankings": [
       {
         "desc": "Ranked in top 50 private institutions by Govt. of India for Innovation Achievements.",
@@ -656,32 +659,21 @@ export const initialContent = {
         "title": "Host Departments"
       }
     ],
-    "department_spotlights": [
+    "extra_sections": [
       {
-        "id": "dept-csit",
-        "head": "Dr. Shilpa Bhalerao (Head of Department)",
-        "name": "Department of Computer Science & Information Technology (CSIT)",
-        "image": "https://images.unsplash.com/photo-1522071820081-009f0129c71c?w=600&auto=format&fit=crop&q=80",
-        "highlights": [
-          "Center of Excellence in AI & IoT",
-          "120+ International Scopus/Springer Publications",
-          "Industry Collaborations with Microsoft, AWS & RedHat"
-        ],
-        "description": "Pioneering cutting-edge technical education in Artificial Intelligence, Machine Learning, and Information Systems. The department houses dedicated research labs, 35+ published patents, and active international research collaborations."
+        "id": "about-sec-accolades",
+        "heading": "Accolades & Recognition",
+        "accent": "blue",
+        "body": "Acropolis Institute is ranked in top 50 among private institutions by Govt. of India for Atal Ranking of Institutions on Innovation Achievements (ARIIA) by the Ministry of Human Resource Development (MHRD) on indicators related to Innovation and Entrepreneurship Development amongst students and faculty."
       },
       {
-        "id": "dept-csec",
-        "head": "Dr. Kamal Sethi (Head of Department)",
-        "name": "Department of Computer Science & Engineering (Cyber Security)",
-        "image": "https://images.unsplash.com/photo-1550751827-4bd374c3f58b?w=600&auto=format&fit=crop&q=80",
-        "highlights": [
-          "Advanced Cyber Defense & Forensics Range",
-          "Zero-Trust and Post-Quantum Security Research",
-          "National Cyber Security Awareness Programs"
-        ],
-        "description": "Dedicated to nurturing global experts in information assurance, digital forensics, threat intelligence, and post-quantum cryptography. Equipped with state-of-the-art cyber range environments and defense testing labs."
+        "id": "about-sec-organizer",
+        "heading": "Conference Organizer",
+        "accent": "green",
+        "body": "RAMSITA 2028 is jointly hosted by the Department of Computer Science & Information Technology (CSIT) and Department of Computer Science & Engineering (Cyber Security) at AITR Indore."
       }
-    ]
+    ],
+    "images": []
   },
   "sponsors": {
     "pitch": "Showcase your organization's leadership in sustainability, intelligent technologies, and engineering innovation to an audience of 1,500+ researchers, academic heads, and industry innovators.",
