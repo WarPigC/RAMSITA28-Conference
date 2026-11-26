@@ -575,8 +575,8 @@ export default function ContentEditorModal({ isOpen, onClose, content, onSave, c
               ref={(el) => { tabButtonRefs.current[tab.id] = el; }}
               onClick={() => setActiveTab(tab.id)}
               className={`py-3 px-3 transition-colors whitespace-nowrap cursor-pointer border-b-2 shrink-0 ${activeTab === tab.id
-                ? 'border-brand-navy text-brand-navy bg-white font-black'
-                : 'border-transparent text-slate-600 hover:text-slate-900 font-semibold'
+                  ? 'border-brand-navy text-brand-navy bg-white font-black'
+                  : 'border-transparent text-slate-600 hover:text-slate-900 font-semibold'
                 }`}
             >
               {tab.label}
