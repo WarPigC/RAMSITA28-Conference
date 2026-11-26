@@ -417,59 +417,67 @@ export const initialContent = {
     }
   ],
   "registration": {
-    "guidelines": "At least one author must register with Full Registration fee to include the accepted paper in the conference proceedings. Co-authors and attendees may register under the Attendee category. Normal paper length is up to 12 pages in Springer Nature format. Each extra page is charged at ₹500 (INR) or $10 (USD).",
+    "heading": "Registration",
+    "subtitle": "Regular Registration Fees (Inclusive of GST). Select your author or delegate category below.",
+    "sectionTitle": "Regular Registration (Inclusive of GST)",
+    "inrLabel": "Indian Authors (₹ INR)",
+    "usdLabel": "Foreign Authors ($ USD)",
+    "inrSubtitle": "Inclusive of GST • India Delegate",
+    "usdSubtitle": "Inclusive of GST • Foreign Delegate",
+    "ctaLabel": "Register Now",
+    "registrationLink": "",
+    "notesHeading": "Registration Guidelines & Notes",
+    "showBankDetails": false,
+    "guidelines": "At least one author must register to include the paper in the conference. Maximum paper length is 15 pages. Additional page will cost ₹500 (INR) per page, for foreign author $10 (USD) per page.",
     "notes": [
-      "Registration fee covers full paper publication in Atlantis Press (Springer Nature) AISR series (ISSN: 1951-6851).",
-      "Up to 6 pages allowed per paper under standard fee. Extra pages charged at ₹1,000 (INR) or 5 (USD) per page (maximum 2 extra pages).",
-      "At least one author of each accepted paper must register with a Full Author Registration fee and present the paper during the conference.",
-      "Hybrid Mode available: Authors may present in-person at AITR Indore campus or virtually via video conference.",
-      "Registration includes presentation certificate, delegate conference kit, proceedings download, and conference banquet for physical attendees."
+      "At least one author must register to include the paper in the conference.",
+      "If more than one author will be coming to attend the conference for paper presentation then at least one author needs to register as a Regular Author (as applicable) and rest of the authors can register as Co-Author.",
+      "Maximum paper length is 15 pages. Additional page will cost ₹500 (INR) per page; for foreign authors, $10 (USD) per page.",
+      "Certificate of presentation will be provided to presenter."
     ],
     "fees": [
       {
         "id": "fee-0",
-        "category": "Academic / Research Institute Author",
+        "category": "Author from Academic / Research Institute",
         "inr": 9000,
         "usd": 180,
         "perks": [
           "Full Paper Publication in Proceedings",
-          "Presentation Certificate",
-          "Conference Kit & Materials",
-          "Access to All Sessions & Keynotes"
+          "Certificate of Presentation",
+          "Conference Sessions & Keynotes Access"
         ]
       },
       {
         "id": "fee-1",
-        "category": "Industry Participant / Author",
+        "category": "Author from Industry",
         "inr": 12000,
         "usd": 220,
         "perks": [
           "Full Paper Publication in Proceedings",
-          "Presentation Certificate",
-          "Industry Networking Access",
-          "Conference Kit & Banquet"
+          "Certificate of Presentation",
+          "Industry Networking & Conference Sessions"
         ]
       },
       {
         "id": "fee-2",
-        "category": "Conference Attendee / Co-Author / PhD Award",
+        "category": "Conference Attendee / Co-Author / PhD Award Registration",
         "inr": 2000,
         "usd": 50,
         "perks": [
-          "Attendance Certificate",
+          "Attendance / Participation Certificate",
           "Access to All Hybrid Sessions",
-          "Delegate Pass & Materials"
+          "PhD Award & Co-Author Participation"
         ]
       },
       {
         "id": "fee-3",
-        "category": "Poster Presentation Track",
+        "category": "Poster Presentation",
         "inr": 1500,
         "usd": 50,
         "perks": [
-          "Poster Space & Digital Display",
-          "Presentation Certificate",
-          "Session Access"
+          "Poster Presentation Slot",
+          "Certificate of Presentation",
+          "Conference Session Access"
         ]
       }
     ],

@@ -1,8 +1,8 @@
 import React, { useState, useEffect, useRef } from 'react';
-import { 
-  X, Save, FileText, CheckCircle2, Plus, Trash2, 
-  Image as ImageIcon, Users, Calendar, Sparkles, 
-  Layers, DollarSign, Upload, Loader2 
+import {
+  X, Save, FileText, CheckCircle2, Plus, Trash2,
+  Image as ImageIcon, Users, Calendar, Sparkles,
+  Layers, DollarSign, Upload, Loader2
 } from 'lucide-react';
 import { uploadImageToSupabase } from '../lib/supabaseClient.js';
 import { initialContent } from '../data/initialContent.js';
@@ -48,9 +48,9 @@ function ImageUploadInput({ label, value, onChange, placeholder = "https://..." 
         {/* Thumbnail Preview */}
         {value ? (
           <div className="w-8 h-8 bg-slate-100 border border-slate-300 overflow-hidden shrink-0 flex items-center justify-center shadow-xs">
-            <img 
-              src={value} 
-              alt="Preview" 
+            <img
+              src={value}
+              alt="Preview"
               className="w-full h-full object-cover"
               onError={(e) => { e.target.style.display = 'none'; }}
             />
@@ -418,6 +418,38 @@ export default function ContentEditorModal({ isOpen, onClose, content, onSave, c
     });
   };
 
+  const regDefaults = initialContent.registration || {};
+  const regData = { ...regDefaults, ...(formData.registration || {}) };
+
+  const updateReg = (patch) => {
+    setFormData({
+      ...formData,
+      registration: { ...regData, ...patch }
+    });
+  };
+
+  const addFeeTier = () => {
+    const existing = regData.fees || [];
+    updateReg({
+      fees: [
+        ...existing,
+        {
+          id: `fee-${Date.now()}`,
+          category: 'New Registration Category',
+          inr: 5000,
+          usd: 100,
+          perks: ['Presentation Certificate', 'Access to Sessions']
+        }
+      ]
+    });
+  };
+
+  const deleteFeeTier = (idx) => {
+    const updated = [...(regData.fees || [])];
+    updated.splice(idx, 1);
+    updateReg({ fees: updated });
+  };
+
   const tabs = [
     { id: 'hero_intro', label: 'Hero, Intro & Scope' },
     { id: 'speakers', label: 'Keynote Speakers' },
@@ -435,7 +467,7 @@ export default function ContentEditorModal({ isOpen, onClose, content, onSave, c
   return (
     <div className="fixed inset-0 z-50 overflow-y-auto bg-black/75 backdrop-blur-sm flex items-center justify-center p-4">
       <div className="bg-white max-w-5xl w-full h-[90vh] max-h-[92vh] flex flex-col border border-slate-300 shadow-2xl overflow-hidden">
-        
+
         {/* Modal Header (Sharp, academic deep navy) */}
         <div className="px-6 py-4 border-b border-slate-700 flex items-center justify-between bg-[#0A2540] text-white shrink-0">
           <div className="flex items-center gap-3">
@@ -451,7 +483,7 @@ export default function ContentEditorModal({ isOpen, onClose, content, onSave, c
               </p>
             </div>
           </div>
-          <button 
+          <button
             onClick={onClose}
             className="p-1.5 text-slate-300 hover:text-white transition-colors cursor-pointer"
             title="Close Editor"
@@ -461,7 +493,7 @@ export default function ContentEditorModal({ isOpen, onClose, content, onSave, c
         </div>
 
         {/* Section Navigation Tabs (Hidden scrollbar with mousewheel horizontal scroll) */}
-        <div 
+        <div
           ref={tabsContainerRef}
           className="flex border-b border-slate-200 bg-slate-100 px-4 gap-1 overflow-x-auto text-xs font-bold uppercase tracking-wider shrink-0 select-none no-scrollbar [scrollbar-width:none] [-ms-overflow-style:none] [&::-webkit-scrollbar]:hidden"
         >
@@ -470,11 +502,10 @@ export default function ContentEditorModal({ isOpen, onClose, content, onSave, c
               key={tab.id}
               ref={(el) => { tabButtonRefs.current[tab.id] = el; }}
               onClick={() => setActiveTab(tab.id)}
-              className={`py-3 px-3 transition-colors whitespace-nowrap cursor-pointer border-b-2 shrink-0 ${
-                activeTab === tab.id
+              className={`py-3 px-3 transition-colors whitespace-nowrap cursor-pointer border-b-2 shrink-0 ${activeTab === tab.id
                   ? 'border-brand-navy text-brand-navy bg-white font-black'
                   : 'border-transparent text-slate-600 hover:text-slate-900 font-semibold'
-              }`}
+                }`}
             >
               {tab.label}
             </button>
@@ -483,11 +514,11 @@ export default function ContentEditorModal({ isOpen, onClose, content, onSave, c
 
         {/* Modal Body (Scrolls internally without squishing header, tabs, or footer) */}
         <div className="flex-1 min-h-0 overflow-y-auto p-6 sm:p-8 space-y-6 bg-white text-xs">
-          
+
           {/* 1. Hero, Intro & Scope */}
           {activeTab === 'hero_intro' && (
             <div className="space-y-8">
-              
+
               {/* Hero Banner Details */}
               <div className="space-y-4">
                 <h3 className="text-sm font-bold uppercase tracking-wider text-brand-navy">
@@ -1864,69 +1895,330 @@ export default function ContentEditorModal({ isOpen, onClose, content, onSave, c
 
           {/* 8. Registration & Fees */}
           {activeTab === 'registration' && (
-            <div className="space-y-4">
-              <div className="space-y-2">
-                <label className="block text-[11px] font-bold uppercase text-brand-navy">
-                  Top Bulleted Notes (One per line)
-                </label>
-                <textarea
-                  rows={4}
-                  value={(formData.registration?.notes || []).join('\n')}
-                  onChange={(e) => {
-                    setFormData({
-                      ...formData,
-                      registration: {
-                        ...formData.registration,
-                        notes: e.target.value.split('\n').filter(Boolean)
-                      }
-                    });
-                  }}
-                  className="w-full px-3 py-2 border border-slate-300 text-xs resize-none"
-                />
+            <div className="space-y-8">
+
+              {/* Header Banner */}
+              <div className="space-y-3">
+                <h3 className="text-sm font-bold uppercase tracking-wider text-brand-navy">
+                  Header Banner
+                </h3>
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                  <div>
+                    <label className="block text-[10px] font-bold uppercase text-slate-600 mb-1">
+                      Page Title
+                    </label>
+                    <input
+                      type="text"
+                      value={regData.heading ?? ''}
+                      onChange={(e) => updateReg({ heading: e.target.value })}
+                      className="w-full px-3 py-1.5 border border-slate-300 font-bold"
+                    />
+                  </div>
+                  <div>
+                    <label className="block text-[10px] font-bold uppercase text-slate-600 mb-1">
+                      Header Subtitle
+                    </label>
+                    <textarea
+                      rows={2}
+                      value={regData.subtitle ?? ''}
+                      onChange={(e) => updateReg({ subtitle: e.target.value })}
+                      className="w-full px-3 py-1.5 border border-slate-300 resize-none"
+                    />
+                  </div>
+                </div>
               </div>
 
-              <div className="space-y-3">
-                <p className="text-xs text-slate-600 font-medium">
-                  Modify fee categories (INR & USD):
-                </p>
-                {(formData.registration?.fees || []).map((fee, idx) => (
-                  <div key={idx} className="flex flex-col sm:flex-row items-center gap-3 p-3 bg-white border border-slate-300">
-                    <span className="flex-1 text-xs font-bold text-slate-800">{fee.category}</span>
-                    <div className="flex items-center gap-1.5">
-                      <span className="text-xs font-bold text-slate-500">₹</span>
+              {/* Section Header, Currency Toggle & Button Link */}
+              <div className="space-y-3 pt-2">
+                <h3 className="text-sm font-bold uppercase tracking-wider text-brand-navy">
+                  Currency Bar & Register Button
+                </h3>
+                <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                  <div>
+                    <label className="block text-[10px] font-bold uppercase text-slate-600 mb-1">
+                      Section Title
+                    </label>
+                    <input
+                      type="text"
+                      value={regData.sectionTitle ?? ''}
+                      onChange={(e) => updateReg({ sectionTitle: e.target.value })}
+                      className="w-full px-3 py-1.5 border border-slate-300 font-bold"
+                    />
+                  </div>
+                  <div>
+                    <label className="block text-[10px] font-bold uppercase text-slate-600 mb-1">
+                      INR Tab Label
+                    </label>
+                    <input
+                      type="text"
+                      value={regData.inrLabel ?? ''}
+                      onChange={(e) => updateReg({ inrLabel: e.target.value })}
+                      className="w-full px-3 py-1.5 border border-slate-300"
+                    />
+                  </div>
+                  <div>
+                    <label className="block text-[10px] font-bold uppercase text-slate-600 mb-1">
+                      USD Tab Label
+                    </label>
+                    <input
+                      type="text"
+                      value={regData.usdLabel ?? ''}
+                      onChange={(e) => updateReg({ usdLabel: e.target.value })}
+                      className="w-full px-3 py-1.5 border border-slate-300"
+                    />
+                  </div>
+                </div>
+                <div className="grid grid-cols-1 sm:grid-cols-4 gap-3">
+                  <div>
+                    <label className="block text-[10px] font-bold uppercase text-slate-600 mb-1">
+                      INR Card Subtitle
+                    </label>
+                    <input
+                      type="text"
+                      value={regData.inrSubtitle ?? ''}
+                      onChange={(e) => updateReg({ inrSubtitle: e.target.value })}
+                      className="w-full px-3 py-1.5 border border-slate-300"
+                    />
+                  </div>
+                  <div>
+                    <label className="block text-[10px] font-bold uppercase text-slate-600 mb-1">
+                      USD Card Subtitle
+                    </label>
+                    <input
+                      type="text"
+                      value={regData.usdSubtitle ?? ''}
+                      onChange={(e) => updateReg({ usdSubtitle: e.target.value })}
+                      className="w-full px-3 py-1.5 border border-slate-300"
+                    />
+                  </div>
+                  <div>
+                    <label className="block text-[10px] font-bold uppercase text-slate-600 mb-1">
+                      Card CTA Button Label
+                    </label>
+                    <input
+                      type="text"
+                      value={regData.ctaLabel ?? ''}
+                      onChange={(e) => updateReg({ ctaLabel: e.target.value })}
+                      className="w-full px-3 py-1.5 border border-slate-300 font-semibold"
+                    />
+                  </div>
+                  <div>
+                    <label className="block text-[10px] font-bold uppercase text-slate-600 mb-1">
+                      Registration Form URL
+                    </label>
+                    <input
+                      type="text"
+                      placeholder={formData.hero?.registrationLink || 'https://forms.gle/...'}
+                      value={regData.registrationLink ?? ''}
+                      onChange={(e) => updateReg({ registrationLink: e.target.value })}
+                      className="w-full px-3 py-1.5 border border-slate-300 font-mono text-[11px]"
+                    />
+                  </div>
+                </div>
+              </div>
+
+              {/* Fee Cards */}
+              <div className="space-y-3 pt-2">
+                <div className="flex items-center justify-between gap-2">
+                  <h3 className="text-sm font-bold uppercase tracking-wider text-brand-navy">
+                    Registration Fee Cards
+                  </h3>
+                  <button
+                    type="button"
+                    onClick={addFeeTier}
+                    className="inline-flex items-center gap-1.5 px-3 py-1.5 bg-brand-green text-white font-bold uppercase tracking-wider text-[11px] hover:bg-emerald-700 cursor-pointer"
+                  >
+                    <Plus className="w-3.5 h-3.5" />
+                    <span>Add Fee Card</span>
+                  </button>
+                </div>
+
+                <div className="space-y-3">
+                  {(regData.fees || []).map((fee, idx) => (
+                    <div key={fee.id || idx} className="p-4 bg-white border border-slate-300 space-y-3">
+                      <div className="flex items-center justify-between gap-2">
+                        <span className="font-bold text-brand-navy">Category {String(idx + 1).padStart(2, '0')}</span>
+                        <button
+                          type="button"
+                          onClick={() => deleteFeeTier(idx)}
+                          className="text-red-500 hover:text-red-700 p-1 cursor-pointer"
+                          title="Delete Fee Card"
+                        >
+                          <Trash2 className="w-4 h-4" />
+                        </button>
+                      </div>
+
+                      <div className="grid grid-cols-1 sm:grid-cols-12 gap-3">
+                        <div className="sm:col-span-6">
+                          <label className="block text-[10px] font-bold uppercase text-slate-500 mb-0.5">Category Title</label>
+                          <input
+                            type="text"
+                            value={fee.category}
+                            onChange={(e) => {
+                              const updated = [...(regData.fees || [])];
+                              updated[idx] = { ...updated[idx], category: e.target.value };
+                              updateReg({ fees: updated });
+                            }}
+                            className="w-full px-2.5 py-1.5 border border-slate-300 font-bold"
+                          />
+                        </div>
+                        <div className="sm:col-span-3">
+                          <label className="block text-[10px] font-bold uppercase text-slate-500 mb-0.5">INR Amount (₹)</label>
+                          <input
+                            type="number"
+                            value={fee.inr}
+                            onChange={(e) => {
+                              const updated = [...(regData.fees || [])];
+                              updated[idx] = { ...updated[idx], inr: Number(e.target.value) };
+                              updateReg({ fees: updated });
+                            }}
+                            className="w-full px-2.5 py-1.5 border border-slate-300 font-semibold"
+                          />
+                        </div>
+                        <div className="sm:col-span-3">
+                          <label className="block text-[10px] font-bold uppercase text-slate-500 mb-0.5">USD Amount ($)</label>
+                          <input
+                            type="number"
+                            value={fee.usd}
+                            onChange={(e) => {
+                              const updated = [...(regData.fees || [])];
+                              updated[idx] = { ...updated[idx], usd: Number(e.target.value) };
+                              updateReg({ fees: updated });
+                            }}
+                            className="w-full px-2.5 py-1.5 border border-slate-300 font-semibold"
+                          />
+                        </div>
+                      </div>
+
+                      <div>
+                        <label className="block text-[10px] font-bold uppercase text-slate-500 mb-0.5">Included Perks / Features (One per line)</label>
+                        <textarea
+                          rows={3}
+                          value={(fee.perks || []).join('\n')}
+                          onChange={(e) => {
+                            const updated = [...(regData.fees || [])];
+                            updated[idx] = {
+                              ...updated[idx],
+                              perks: e.target.value.split('\n').filter(Boolean)
+                            };
+                            updateReg({ fees: updated });
+                          }}
+                          className="w-full px-2.5 py-1.5 border border-slate-300 resize-none"
+                        />
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              </div>
+
+              {/* Guidelines & Notes */}
+              <div className="space-y-3 pt-2">
+                <h3 className="text-sm font-bold uppercase tracking-wider text-brand-navy">
+                  Registration Guidelines & Notes
+                </h3>
+                <div>
+                  <label className="block text-[10px] font-bold uppercase text-slate-600 mb-1">
+                    Notes Section Heading
+                  </label>
+                  <input
+                    type="text"
+                    value={regData.notesHeading ?? ''}
+                    onChange={(e) => updateReg({ notesHeading: e.target.value })}
+                    className="w-full px-3 py-1.5 border border-slate-300 font-bold"
+                  />
+                </div>
+                <div>
+                  <label className="block text-[10px] font-bold uppercase text-slate-600 mb-1">
+                    Bulleted Policy Notes (One per line)
+                  </label>
+                  <textarea
+                    rows={4}
+                    value={(regData.notes || []).join('\n')}
+                    onChange={(e) =>
+                      updateReg({ notes: e.target.value.split('\n').filter(Boolean) })
+                    }
+                    className="w-full px-3 py-2 border border-slate-300 text-xs resize-none"
+                  />
+                </div>
+              </div>
+
+              {/* Optional Bank & UPI Section */}
+              <div className="space-y-3 pt-2">
+                <div className="flex items-center justify-between gap-2">
+                  <h3 className="text-sm font-bold uppercase tracking-wider text-brand-navy">
+                    Bank & UPI Payment Section (Optional)
+                  </h3>
+                  <label className="inline-flex items-center gap-2 text-xs font-bold text-slate-700 bg-slate-100 px-3 py-1.5 border border-slate-300 cursor-pointer">
+                    <input
+                      type="checkbox"
+                      checked={Boolean(regData.showBankDetails)}
+                      onChange={(e) => updateReg({ showBankDetails: e.target.checked })}
+                      className="accent-brand-navy"
+                    />
+                    <span>Show on Registration Page</span>
+                  </label>
+                </div>
+
+                {regData.showBankDetails && (
+                  <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 p-4 bg-white border border-slate-300">
+                    <div>
+                      <label className="block text-[10px] font-bold uppercase text-slate-500 mb-0.5">Beneficiary Name</label>
                       <input
-                        type="number"
-                        value={fee.inr}
-                        onChange={(e) => {
-                          const updated = [...formData.registration.fees];
-                          updated[idx].inr = Number(e.target.value);
-                          setFormData({
-                            ...formData,
-                            registration: { ...formData.registration, fees: updated },
-                          });
-                        }}
-                        className="w-24 px-2 py-1 text-xs border border-slate-300"
+                        type="text"
+                        value={regData.bank?.accountName ?? ''}
+                        onChange={(e) => updateReg({ bank: { ...(regData.bank || {}), accountName: e.target.value } })}
+                        className="w-full px-2.5 py-1.5 border border-slate-300"
                       />
                     </div>
-                    <div className="flex items-center gap-1.5">
-                      <span className="text-xs font-bold text-slate-500">$</span>
+                    <div>
+                      <label className="block text-[10px] font-bold uppercase text-slate-500 mb-0.5">Bank Name</label>
                       <input
-                        type="number"
-                        value={fee.usd}
-                        onChange={(e) => {
-                          const updated = [...formData.registration.fees];
-                          updated[idx].usd = Number(e.target.value);
-                          setFormData({
-                            ...formData,
-                            registration: { ...formData.registration, fees: updated },
-                          });
-                        }}
-                        className="w-20 px-2 py-1 text-xs border border-slate-300"
+                        type="text"
+                        value={regData.bank?.bankName ?? ''}
+                        onChange={(e) => updateReg({ bank: { ...(regData.bank || {}), bankName: e.target.value } })}
+                        className="w-full px-2.5 py-1.5 border border-slate-300"
+                      />
+                    </div>
+                    <div>
+                      <label className="block text-[10px] font-bold uppercase text-slate-500 mb-0.5">Branch</label>
+                      <input
+                        type="text"
+                        value={regData.bank?.branch ?? ''}
+                        onChange={(e) => updateReg({ bank: { ...(regData.bank || {}), branch: e.target.value } })}
+                        className="w-full px-2.5 py-1.5 border border-slate-300"
+                      />
+                    </div>
+                    <div>
+                      <label className="block text-[10px] font-bold uppercase text-slate-500 mb-0.5">Account Number</label>
+                      <input
+                        type="text"
+                        value={regData.bank?.accountNumber ?? ''}
+                        onChange={(e) => updateReg({ bank: { ...(regData.bank || {}), accountNumber: e.target.value } })}
+                        className="w-full px-2.5 py-1.5 border border-slate-300 font-mono text-[11px]"
+                      />
+                    </div>
+                    <div>
+                      <label className="block text-[10px] font-bold uppercase text-slate-500 mb-0.5">IFSC Code</label>
+                      <input
+                        type="text"
+                        value={regData.bank?.ifsc ?? ''}
+                        onChange={(e) => updateReg({ bank: { ...(regData.bank || {}), ifsc: e.target.value } })}
+                        className="w-full px-2.5 py-1.5 border border-slate-300 font-mono text-[11px]"
+                      />
+                    </div>
+                    <div>
+                      <label className="block text-[10px] font-bold uppercase text-slate-500 mb-0.5">UPI ID</label>
+                      <input
+                        type="text"
+                        value={regData.bank?.upiId ?? ''}
+                        onChange={(e) => updateReg({ bank: { ...(regData.bank || {}), upiId: e.target.value } })}
+                        className="w-full px-2.5 py-1.5 border border-slate-300 font-mono text-[11px]"
                       />
                     </div>
                   </div>
-                ))}
+                )}
               </div>
+
             </div>
           )}
 

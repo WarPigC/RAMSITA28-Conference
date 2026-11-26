@@ -127,6 +127,8 @@ export async function fetchConferenceContent() {
     previous_events: eventsRes.data && eventsRes.data.length > 0 ? eventsRes.data : initialContent.previous_events,
     sponsor_logos: sponsorsRes.data && sponsorsRes.data.length > 0 ? sponsorsRes.data : initialContent.sponsor_logos,
     registration: {
+      ...initialContent.registration,
+      ...(settings.registration_meta || {}),
       guidelines: settings.registration_guidelines || initialContent.registration?.guidelines || '',
       notes: settings.registration_notes || initialContent.registration?.notes || [],
       fees: (fees && fees.length > 0) ? fees : (initialContent.registration?.fees || []),
@@ -169,6 +171,19 @@ export async function saveConferenceContent(data) {
     { key: 'about', value: JSON.stringify(data.about || {}) },
     { key: 'sponsors', value: JSON.stringify(data.sponsors || {}) },
     { key: 'contact', value: JSON.stringify(data.contact || {}) },
+    { key: 'registration_meta', value: JSON.stringify({
+      heading: data.registration?.heading ?? initialContent.registration.heading,
+      subtitle: data.registration?.subtitle ?? initialContent.registration.subtitle,
+      sectionTitle: data.registration?.sectionTitle ?? initialContent.registration.sectionTitle,
+      inrLabel: data.registration?.inrLabel ?? initialContent.registration.inrLabel,
+      usdLabel: data.registration?.usdLabel ?? initialContent.registration.usdLabel,
+      inrSubtitle: data.registration?.inrSubtitle ?? initialContent.registration.inrSubtitle,
+      usdSubtitle: data.registration?.usdSubtitle ?? initialContent.registration.usdSubtitle,
+      ctaLabel: data.registration?.ctaLabel ?? initialContent.registration.ctaLabel,
+      registrationLink: data.registration?.registrationLink ?? initialContent.registration.registrationLink,
+      notesHeading: data.registration?.notesHeading ?? initialContent.registration.notesHeading,
+      showBankDetails: Boolean(data.registration?.showBankDetails)
+    }) },
     { key: 'registration_bank', value: JSON.stringify(data.registration?.bank || {}) },
     { key: 'registration_notes', value: JSON.stringify(data.registration?.notes || []) },
     { key: 'registration_guidelines', value: JSON.stringify(data.registration?.guidelines || '') }
