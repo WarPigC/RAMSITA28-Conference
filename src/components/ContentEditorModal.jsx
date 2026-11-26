@@ -543,13 +543,13 @@ export default function ContentEditorModal({ isOpen, onClose, content, onSave, c
     { id: 'speakers', label: 'Keynote Speakers' },
     { id: 'news', label: 'Latest News' },
     { id: 'prev_events', label: 'Other Events' },
-    { id: 'sponsors', label: 'Sponsors' },
     { id: 'cfp', label: 'Call for Papers' },
     { id: 'tracks', label: 'Conference Tracks' },
     { id: 'dates', label: 'Important Dates' },
     { id: 'committees', label: 'Committees' },
     { id: 'registration', label: 'Registration & Fees' },
     { id: 'about', label: 'About Us' },
+    { id: 'sponsors', label: 'Sponsors' },
     { id: 'contact', label: 'Contact Us' },
     { id: 'gallery', label: 'Gallery Photos' },
   ];
@@ -3111,33 +3111,18 @@ export default function ContentEditorModal({ isOpen, onClose, content, onSave, c
                       </button>
                     </div>
 
-                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                      <div>
-                        <label className="block text-[10px] font-bold uppercase text-slate-500 mb-0.5">Title</label>
-                        <input
-                          type="text"
-                          value={photo.title}
-                          onChange={(e) => {
-                            const updated = [...formData.gallery];
-                            updated[idx].title = e.target.value;
-                            setFormData({ ...formData, gallery: updated });
-                          }}
-                          className="w-full px-2.5 py-1.5 border border-slate-300 font-semibold"
-                        />
-                      </div>
-                      <div>
-                        <label className="block text-[10px] font-bold uppercase text-slate-500 mb-0.5">Category</label>
-                        <input
-                          type="text"
-                          value={photo.category}
-                          onChange={(e) => {
-                            const updated = [...formData.gallery];
-                            updated[idx].category = e.target.value;
-                            setFormData({ ...formData, gallery: updated });
-                          }}
-                          className="w-full px-2.5 py-1.5 border border-slate-300"
-                        />
-                      </div>
+                    <div>
+                      <label className="block text-[10px] font-bold uppercase text-slate-500 mb-0.5">Title</label>
+                      <input
+                        type="text"
+                        value={photo.title}
+                        onChange={(e) => {
+                          const updated = [...formData.gallery];
+                          updated[idx].title = e.target.value;
+                          setFormData({ ...formData, gallery: updated });
+                        }}
+                        className="w-full px-2.5 py-1.5 border border-slate-300 font-semibold"
+                      />
                     </div>
 
                     <ImageUploadInput
