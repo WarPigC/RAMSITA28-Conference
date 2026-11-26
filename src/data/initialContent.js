@@ -634,7 +634,7 @@ export const initialContent = {
   },
   "about": {
     "heading": "About Acropolis Institute (AITR)",
-    "subtitle": "Acropolis Institute of Technology and Research, Indore — A premier institution fostering technical excellence, scientific research, and global academic partnerships since 2005.",
+    "subtitle": "",
     "overview_heading": "A Hub of Sustainable Innovation & Engineering Education",
     "overview": "Acropolis Institute of Technology and Research (AITR), situated in Indore, Madhya Pradesh, commenced its journey of excellence in 2005. Spread across 5 Lakh square feet of lush green eco-friendly campus with globally acknowledged modern infrastructure, the institute offers exceptional programs in engineering, management, pharmacy, and computer applications.",
     "campus_image": "https://images.unsplash.com/photo-1562774053-701939374585?w=800&auto=format&fit=crop&q=80",
@@ -735,9 +735,16 @@ export const initialContent = {
     }
   ],
   "contact": {
+    "heading": "Contact Secretariat & Location",
+    "detailsHeading": "Get in touch",
     "email": "ramsita@acropolis.in",
     "phone": "0731-4730111, +91-9425720000",
+    "departments": "Department of CSIT & Department of CSE (CY)",
     "address": "Acropolis Institute of Technology and Research, Bypass Road, Manglia Square, Manglia, Indore, Madhya Pradesh-453771, India",
+    "extraFields": [],
+    "mapHeading": "Venue Location Map",
+    "mapLinkUrl": "https://maps.google.com/?q=Acropolis+Institute+of+Technology+and+Research+Indore",
+    "mapFooter": "Acropolis Institute of Technology and Research • Bypass Road, Manglia Square, Indore, MP",
     "mapEmbedUrl": "https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d3678.016335198424!2d75.9405672753282!3d22.79975767933166!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x39631d37446540b9%3A0xc391122a8432b4b4!2sAcropolis%20Institute%20of%20Technology%20and%20Research!5e0!3m2!1sen!2sin!4v1700000000000!5m2!1sen!2sin"
   }
 };

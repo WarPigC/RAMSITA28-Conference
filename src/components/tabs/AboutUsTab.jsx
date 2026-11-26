@@ -16,15 +16,10 @@ export default function AboutUsTab({ content }) {
 
       {/* 1. Header Banner */}
       <div className="bg-[#0A2540] text-white p-8 sm:p-10 border-b-4 border-brand-green shadow-xs">
-        <div className="max-w-3xl space-y-2">
+        <div className="max-w-3xl">
           <h1 className="text-2xl sm:text-4xl font-black font-heading tracking-tight">
             {aboutData.heading || 'About Acropolis Institute (AITR)'}
           </h1>
-          {aboutData.subtitle && (
-            <p className="text-xs sm:text-sm text-slate-300 leading-relaxed">
-              {aboutData.subtitle}
-            </p>
-          )}
         </div>
       </div>
 

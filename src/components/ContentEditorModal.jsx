@@ -111,6 +111,7 @@ const PAGE_TO_EDITOR_TAB = {
   about: 'about',
   sponsors: 'sponsors',
   registration: 'registration',
+  contact: 'contact',
   gallery: 'gallery',
 };
 
@@ -521,6 +522,22 @@ export default function ContentEditorModal({ isOpen, onClose, content, onSave, c
     updateAbout({ images: updated });
   };
 
+  const contactDefaults = initialContent.contact || {};
+  const contactData = { ...contactDefaults, ...(formData.contact || {}) };
+
+  const updateContact = (patch) => {
+    const nextContact = { ...contactData, ...patch };
+    const nextMeta = { ...(formData.meta || {}) };
+    if (patch.email !== undefined) nextMeta.email = patch.email;
+    if (patch.phone !== undefined) nextMeta.phone = patch.phone;
+    if (patch.address !== undefined) nextMeta.location = patch.address;
+    setFormData({
+      ...formData,
+      contact: nextContact,
+      meta: nextMeta
+    });
+  };
+
   const tabs = [
     { id: 'hero_intro', label: 'Hero, Intro & Scope' },
     { id: 'speakers', label: 'Keynote Speakers' },
@@ -533,6 +550,7 @@ export default function ContentEditorModal({ isOpen, onClose, content, onSave, c
     { id: 'committees', label: 'Committees' },
     { id: 'registration', label: 'Registration & Fees' },
     { id: 'about', label: 'About Us' },
+    { id: 'contact', label: 'Contact Us' },
     { id: 'gallery', label: 'Gallery Photos' },
   ];
 
@@ -2793,6 +2811,271 @@ export default function ContentEditorModal({ isOpen, onClose, content, onSave, c
                     ))}
                   </div>
                 )}
+              </div>
+
+            </div>
+          )}
+
+          {/* 8C. Contact Us */}
+          {activeTab === 'contact' && (
+            <div className="space-y-8">
+
+              {/* Header Banner */}
+              <div className="space-y-3">
+                <h3 className="text-sm font-bold uppercase tracking-wider text-brand-navy">
+                  Header Details
+                </h3>
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                  <div>
+                    <label className="block text-[10px] font-bold uppercase text-slate-600 mb-1">
+                      Page Title
+                    </label>
+                    <input
+                      type="text"
+                      value={contactData.heading ?? ''}
+                      onChange={(e) => updateContact({ heading: e.target.value })}
+                      className="w-full px-3 py-1.5 border border-slate-300 font-bold"
+                    />
+                  </div>
+                  <div>
+                    <label className="block text-[10px] font-bold uppercase text-slate-600 mb-1">
+                      Details Card Heading
+                    </label>
+                    <input
+                      type="text"
+                      value={contactData.detailsHeading ?? ''}
+                      onChange={(e) => updateContact({ detailsHeading: e.target.value })}
+                      className="w-full px-3 py-1.5 border border-slate-300 font-bold"
+                    />
+                  </div>
+                </div>
+
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                  <div>
+                    <label className="block text-[10px] font-bold uppercase text-slate-600 mb-1">
+                      Official Conference Email
+                    </label>
+                    <input
+                      type="text"
+                      value={contactData.email ?? formData.meta?.email ?? ''}
+                      onChange={(e) => updateContact({ email: e.target.value })}
+                      className="w-full px-3 py-1.5 border border-slate-300 font-semibold"
+                    />
+                  </div>
+                  <div>
+                    <label className="block text-[10px] font-bold uppercase text-slate-600 mb-1">
+                      Helpline Numbers
+                    </label>
+                    <input
+                      type="text"
+                      value={contactData.phone ?? formData.meta?.phone ?? ''}
+                      onChange={(e) => updateContact({ phone: e.target.value })}
+                      className="w-full px-3 py-1.5 border border-slate-300 font-semibold"
+                    />
+                  </div>
+                </div>
+
+                <div>
+                  <label className="block text-[10px] font-bold uppercase text-slate-600 mb-1">
+                    Organizing Host Departments
+                  </label>
+                  <input
+                    type="text"
+                    value={contactData.departments ?? ''}
+                    onChange={(e) => updateContact({ departments: e.target.value })}
+                    className="w-full px-3 py-1.5 border border-slate-300"
+                  />
+                </div>
+
+                <div>
+                  <label className="block text-[10px] font-bold uppercase text-slate-600 mb-1">
+                    Campus Address
+                  </label>
+                  <textarea
+                    rows={2}
+                    value={contactData.address ?? formData.meta?.location ?? ''}
+                    onChange={(e) => updateContact({ address: e.target.value })}
+                    className="w-full px-3 py-1.5 border border-slate-300 resize-none"
+                  />
+                </div>
+              </div>
+
+              {/* Additional Contact Fields */}
+              <div className="space-y-3 pt-2">
+                <div className="flex items-center justify-between gap-2">
+                  <h3 className="text-sm font-bold uppercase tracking-wider text-brand-navy">
+                    Additional Contact Fields
+                  </h3>
+                  <button
+                    type="button"
+                    onClick={() =>
+                      updateContact({
+                        extraFields: [
+                          ...(contactData.extraFields || []),
+                          {
+                            id: `cf-${Date.now()}`,
+                            label: 'New Contact Point',
+                            value: '',
+                            icon: 'user',
+                            href: ''
+                          }
+                        ]
+                      })
+                    }
+                    className="inline-flex items-center gap-1.5 px-3 py-1.5 bg-brand-green text-white font-bold uppercase tracking-wider text-[11px] hover:bg-emerald-700 cursor-pointer"
+                  >
+                    <Plus className="w-3.5 h-3.5" />
+                    <span>Add Field</span>
+                  </button>
+                </div>
+
+                {(contactData.extraFields || []).length === 0 ? (
+                  <p className="text-xs text-slate-500 italic p-3 bg-slate-50 border border-slate-200">
+                    No extra contact fields added. Click &quot;Add Field&quot; to add coordinators, websites, or desk numbers inside the details box.
+                  </p>
+                ) : (
+                  <div className="space-y-2.5">
+                    {(contactData.extraFields || []).map((field, idx) => (
+                      <div key={field.id || idx} className="bg-white p-3 border border-slate-300 space-y-2.5">
+                        <div className="flex items-center justify-between gap-2">
+                          <span className="font-bold text-brand-navy">Field #{idx + 1}</span>
+                          <button
+                            type="button"
+                            onClick={() => {
+                              const updated = [...(contactData.extraFields || [])];
+                              updated.splice(idx, 1);
+                              updateContact({ extraFields: updated });
+                            }}
+                            className="text-red-500 hover:text-red-700 p-1 cursor-pointer"
+                            title="Delete Field"
+                          >
+                            <Trash2 className="w-4 h-4" />
+                          </button>
+                        </div>
+
+                        <div className="grid grid-cols-1 sm:grid-cols-12 gap-2.5">
+                          <div className="sm:col-span-4">
+                            <label className="block text-[10px] font-bold uppercase text-slate-500 mb-0.5">Field Label</label>
+                            <input
+                              type="text"
+                              placeholder="e.g. Conference Coordinator"
+                              value={field.label || ''}
+                              onChange={(e) => {
+                                const updated = [...(contactData.extraFields || [])];
+                                updated[idx] = { ...updated[idx], label: e.target.value };
+                                updateContact({ extraFields: updated });
+                              }}
+                              className="w-full px-2.5 py-1.5 border border-slate-300 font-bold"
+                            />
+                          </div>
+                          <div className="sm:col-span-5">
+                            <label className="block text-[10px] font-bold uppercase text-slate-500 mb-0.5">Value</label>
+                            <input
+                              type="text"
+                              placeholder="e.g. Dr. Jane Doe (+91...)"
+                              value={field.value || ''}
+                              onChange={(e) => {
+                                const updated = [...(contactData.extraFields || [])];
+                                updated[idx] = { ...updated[idx], value: e.target.value };
+                                updateContact({ extraFields: updated });
+                              }}
+                              className="w-full px-2.5 py-1.5 border border-slate-300"
+                            />
+                          </div>
+                          <div className="sm:col-span-3">
+                            <label className="block text-[10px] font-bold uppercase text-slate-500 mb-0.5">Icon</label>
+                            <select
+                              value={field.icon || 'user'}
+                              onChange={(e) => {
+                                const updated = [...(contactData.extraFields || [])];
+                                updated[idx] = { ...updated[idx], icon: e.target.value };
+                                updateContact({ extraFields: updated });
+                              }}
+                              className="w-full px-2.5 py-1.5 border border-slate-300 bg-white font-semibold"
+                            >
+                              <option value="user">Person / Coordinator</option>
+                              <option value="mail">Email</option>
+                              <option value="phone">Phone</option>
+                              <option value="building">Department / Desk</option>
+                              <option value="mappin">Location Pin</option>
+                              <option value="globe">Website / Globe</option>
+                            </select>
+                          </div>
+                        </div>
+
+                        <div>
+                          <label className="block text-[10px] font-bold uppercase text-slate-500 mb-0.5">Optional Link (mailto:, tel:, or https://...)</label>
+                          <input
+                            type="text"
+                            placeholder="Leave empty for plain text"
+                            value={field.href || ''}
+                            onChange={(e) => {
+                              const updated = [...(contactData.extraFields || [])];
+                              updated[idx] = { ...updated[idx], href: e.target.value };
+                              updateContact({ extraFields: updated });
+                            }}
+                            className="w-full px-2.5 py-1.5 border border-slate-300 font-mono text-[11px]"
+                          />
+                        </div>
+                      </div>
+                    ))}
+                  </div>
+                )}
+              </div>
+
+              {/* Venue Location Map */}
+              <div className="space-y-3 pt-2">
+                <h3 className="text-sm font-bold uppercase tracking-wider text-brand-navy">
+                  Venue Location Map
+                </h3>
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                  <div>
+                    <label className="block text-[10px] font-bold uppercase text-slate-600 mb-1">
+                      Map Card Heading
+                    </label>
+                    <input
+                      type="text"
+                      value={contactData.mapHeading ?? ''}
+                      onChange={(e) => updateContact({ mapHeading: e.target.value })}
+                      className="w-full px-3 py-1.5 border border-slate-300 font-bold"
+                    />
+                  </div>
+                  <div>
+                    <label className="block text-[10px] font-bold uppercase text-slate-600 mb-1">
+                      Map Footer Label
+                    </label>
+                    <input
+                      type="text"
+                      value={contactData.mapFooter ?? ''}
+                      onChange={(e) => updateContact({ mapFooter: e.target.value })}
+                      className="w-full px-3 py-1.5 border border-slate-300"
+                    />
+                  </div>
+                </div>
+
+                <div>
+                  <label className="block text-[10px] font-bold uppercase text-slate-600 mb-1">
+                    Open in Google Maps Link URL
+                  </label>
+                  <input
+                    type="text"
+                    value={contactData.mapLinkUrl ?? ''}
+                    onChange={(e) => updateContact({ mapLinkUrl: e.target.value })}
+                    className="w-full px-3 py-1.5 border border-slate-300 font-mono text-[11px]"
+                  />
+                </div>
+
+                <div>
+                  <label className="block text-[10px] font-bold uppercase text-slate-600 mb-1">
+                    Google Maps Embed URL (iframe src)
+                  </label>
+                  <textarea
+                    rows={2}
+                    value={contactData.mapEmbedUrl ?? ''}
+                    onChange={(e) => updateContact({ mapEmbedUrl: e.target.value })}
+                    className="w-full px-3 py-1.5 border border-slate-300 font-mono text-[11px] resize-none"
+                  />
+                </div>
               </div>
 
             </div>

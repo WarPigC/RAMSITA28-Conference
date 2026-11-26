@@ -41,13 +41,10 @@ export default function CommitteesTab({ content }) {
 
       {/* Header Banner */}
       <div className="bg-[#0A2540] text-white p-8 sm:p-10 border-b-4 border-brand-green shadow-xs">
-        <div className="max-w-3xl space-y-2">
+        <div className="max-w-3xl">
           <h1 className="text-2xl sm:text-4xl font-black font-heading tracking-tight">
             Committees & Advisory Board
           </h1>
-          <p className="text-xs sm:text-sm text-slate-300 leading-relaxed">
-            Distinguished academicians, international professors, and institutional leaders steering the peer review, program structure, and publication excellence of RAMSITA 2028.
-          </p>
         </div>
       </div>
 
